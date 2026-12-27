@@ -57,10 +57,16 @@ In a podcast, the auto director reads the level of each mic and switches the cam
 
 **Once, before you create your collection:** in OBS, open **Tools → WebSocket Server Settings** and check **Enable WebSocket server**. Copy the port and password into the Overlay Studio page.
 
-**To open the settings,** use one of these two ways:
+**To open the settings in OBS:**
 
-- In OBS, right-click the **Auto director** source, then click **Interact**.
-- In the Overlay Studio page, choose **Podcast**, enter the same names, port and password as in your collection, then click **Open the director settings**.
+1. In the **Scenes** list, click the **Auto director** scene.
+2. In the **Sources** list, right-click **Auto director (do not delete)**.
+3. Click **Interact**. The settings open in their own window.
+4. Go back to your **Wide shot** scene. The settings window stays open, and the director starts switching cameras again.
+
+Do this before you go live: clicking the Auto director scene puts it on screen for your viewers, unless OBS is in Studio Mode.
+
+**You can also open them from the Overlay Studio page:** choose **Podcast**, enter the same names, port and password as in your collection, then click **Open the director settings**.
 
 **What to change:**
 
@@ -123,10 +129,16 @@ Dans un podcast, la régie automatique lit le niveau de chaque micro et change d
 
 **Une seule fois, avant de créer ta collection :** dans OBS, ouvre **Outils → Paramètres du serveur WebSocket** et coche **Activer le serveur WebSocket**. Copie le port et le mot de passe dans la page Overlay Studio.
 
-**Pour ouvrir les réglages,** tu as deux façons :
+**Pour ouvrir les réglages dans OBS :**
 
-- Dans OBS, fais un clic droit sur la source **Régie auto**, puis clique sur **Interagir**.
-- Dans la page Overlay Studio, choisis **Podcast**, entre les mêmes noms, port et mot de passe que dans ta collection, puis clique sur **Ouvrir les réglages de la régie**.
+1. Dans la liste **Scènes**, clique sur la scène **Régie auto**.
+2. Dans la liste **Sources**, fais un clic droit sur **Régie auto (ne pas supprimer)**.
+3. Clique sur **Interagir**. Les réglages s'ouvrent dans leur propre fenêtre.
+4. Retourne à ta scène **Plan large**. La fenêtre des réglages reste ouverte, et la régie recommence à changer de caméra.
+
+Fais-le avant d'être en direct : cliquer sur la scène Régie auto la met à l'écran pour ton public, sauf si OBS est en mode Studio.
+
+**Tu peux aussi les ouvrir à partir de la page Overlay Studio :** choisis **Podcast**, entre les mêmes noms, port et mot de passe que dans ta collection, puis clique sur **Ouvrir les réglages de la régie**.
 
 **Quoi changer :**
 

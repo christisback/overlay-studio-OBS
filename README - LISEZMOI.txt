@@ -54,7 +54,9 @@ PODCAST AND AUTO DIRECTOR (2 to 4 people, one mic per person)
 
 LIVE DIRECTOR SETTINGS
 - In the Overlay Studio page (Podcast type): "Open the director settings", with OBS running. Use the same names, port and
-  password as in your collection. Or in OBS: right-click the "Auto director" source → Interact.
+  password as in your collection. Or in OBS: click the "Auto director" scene, then right-click the
+  "Auto director (do not delete)" source → Interact. Then go back to your "Wide shot" scene: the window stays open.
+  Do it before you go live, because the "Auto director" scene goes on screen.
 - 1) Set your mic volumes in OBS first. 2) One person at a time: when they talk, the bar goes past the white line; when
   they are quiet, it stays below. Slider to the left = more sensitive.
 - Wrong camera comes up: raise "Ignore the neighbor's voice", or make that mic less sensitive.
@@ -139,7 +141,9 @@ PODCAST ET RÉGIE AUTOMATIQUE (2 à 4 personnes, un micro par personne)
 
 RÉGLER LA RÉGIE EN DIRECT
 - Dans la page Overlay Studio (type Podcast) : « Ouvrir les réglages de la régie », avec OBS ouvert. Mets les mêmes noms,
-  port et mot de passe que dans ta collection. Ou dans OBS : clic droit sur la source « Régie auto » → Interagir.
+  port et mot de passe que dans ta collection. Ou dans OBS : clique sur la scène « Régie auto », puis clic droit sur la source
+  « Régie auto (ne pas supprimer) » → Interagir. Retourne ensuite à ta scène « Plan large » : la fenêtre reste ouverte.
+  À faire avant d'être en direct, parce que la scène « Régie auto » se met à l'écran.
 - 1) Règle d'abord le volume des micros dans OBS. 2) Une personne à la fois : quand elle parle, la barre dépasse la ligne
   blanche ; quand elle se tait, la barre reste en dessous. Curseur vers la gauche = plus sensible.
 - La mauvaise caméra sort : monte « Ignorer la voix du voisin », ou rends ce micro moins sensible.
