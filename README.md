@@ -1,5 +1,7 @@
 # Overlay Studio
 
+<p align="center"><img src="images/logo.png" alt="Overlay Studio" width="800"></p>
+
 **[English](#english) | [Français](#français)**
 
 **[Leave a tip / Laisser un pourboire](https://ko-fi.com/christisback)**
@@ -47,15 +49,17 @@ You need OBS Studio 30 or newer, on Windows. The Mac version is in beta. The key
 
 > **Don't share the files the page creates for you.** They can contain your WebSocket password and your private alert URLs.
 
-### Tips
-
-Overlay Studio is free and will stay free. If you want to support me, you can [leave a tip on Ko-fi](https://ko-fi.com/christisback). Thank you!
-
 ### License
 
 Overlay Studio is free. You can use it on your streams, even if they make money, change it and share it. You can't sell it. The full text is in [LICENSE](LICENSE).
 
 Fonts are under the [SIL Open Font License](overlays/polices/OFL.txt). Sounds are royalty-free, and their sources are listed in [sons](sons/).
+
+### Tips
+
+Overlay Studio is free and will stay free. If you want to support me, you can [leave a tip on Ko-fi](https://ko-fi.com/christisback). Thank you!
+
+<p align='center'><a href='https://ko-fi.com/christisback'><img src='images/tip_en.png' alt='Leave a tip on Ko-fi' width='450'></a></p>
 
 ## Français
 
@@ -86,12 +90,14 @@ Il te faut OBS Studio 30 ou plus récent, sur Windows. La version Mac est en bê
 
 > **Ne partage pas les fichiers que la page crée pour toi.** Ils peuvent contenir ton mot de passe WebSocket et tes adresses d'alertes privées.
 
-### Pourboires
-
-Overlay Studio est gratuit et va le rester. Si tu veux m'encourager, tu peux [laisser un pourboire sur Ko-fi](https://ko-fi.com/christisback). Merci!
-
 ### Licence
 
 Overlay Studio est gratuit. Tu peux l'utiliser sur tes streams, même s'ils te rapportent de l'argent, le modifier et le partager. Tu ne peux pas le vendre. Le texte complet est dans [LICENSE](LICENSE).
 
 Les polices sont sous licence [SIL Open Font License](overlays/polices/OFL.txt). Les sons sont libres de droits, et leurs sources sont dans [sons](sons/).
+
+### Pourboires
+
+Overlay Studio est gratuit et va le rester. Si tu veux m'encourager, tu peux [laisser un pourboire sur Ko-fi](https://ko-fi.com/christisback). Merci!
+
+<p align='center'><a href='https://ko-fi.com/christisback'><img src='images/tip_fr.png' alt='Laisse un pourboire sur Ko-fi' width='450'></a></p>
