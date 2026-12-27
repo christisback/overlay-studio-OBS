@@ -49,6 +49,33 @@ You need OBS Studio 30 or newer, on Windows. The Mac version is in beta. The key
 
 > **Don't share the files the page creates for you.** They can contain your WebSocket password and your private alert URLs.
 
+### Adjust the auto director
+
+In a podcast, the auto director reads the level of each mic and switches the camera for you. You can change its settings while OBS is running, and the changes apply right away.
+
+![Auto director settings](images/director.png)
+
+**Once, before you create your collection:** in OBS, open **Tools → WebSocket Server Settings** and check **Enable WebSocket server**. Copy the port and password into the Overlay Studio page.
+
+**To open the settings,** use one of these two ways:
+
+- In OBS, right-click the **Auto director** source, then click **Interact**.
+- In the Overlay Studio page, choose **Podcast**, enter the same names, port and password as in your collection, then click **Open the director settings**.
+
+**What to change:**
+
+| Problem | Setting |
+|---|---|
+| The camera doesn't come up when someone talks | Move that person's mic slider to the left |
+| The camera comes up when nobody is talking | Move that person's mic slider to the right |
+| The wrong person comes up | Raise **Ignore the neighbor's voice** |
+| It switches too often | Raise **Minimum shot length** |
+| It reacts too slowly | Lower **Reaction** |
+
+To set a mic, have one person talk at a time. The bar should go past the white line when they talk, and stay below it when they are quiet.
+
+**To turn it on or off,** press the **AUTO** key on the Stream Deck, or the button at the top of the settings. If you switch scenes by hand, the director waits 15 seconds before it takes over again.
+
 ### License
 
 Overlay Studio is free. You can use it on your streams, even if they make money, change it and share it. You can't sell it. The full text is in [LICENSE](LICENSE).
@@ -89,6 +116,31 @@ Tes anciennes scènes et tes anciens profils ne sont pas touchés. Le guide comp
 Il te faut OBS Studio 30 ou plus récent, sur Windows. La version Mac est en bêta. Pour les touches, il te faut Stream Deck 6.5 ou plus récent.
 
 > **Ne partage pas les fichiers que la page crée pour toi.** Ils peuvent contenir ton mot de passe WebSocket et tes adresses d'alertes privées.
+
+### Régler la régie automatique
+
+Dans un podcast, la régie automatique lit le niveau de chaque micro et change de caméra pour toi. Tu peux modifier ses réglages pendant qu'OBS roule, et ça s'applique tout de suite.
+
+**Une seule fois, avant de créer ta collection :** dans OBS, ouvre **Outils → Paramètres du serveur WebSocket** et coche **Activer le serveur WebSocket**. Copie le port et le mot de passe dans la page Overlay Studio.
+
+**Pour ouvrir les réglages,** tu as deux façons :
+
+- Dans OBS, fais un clic droit sur la source **Régie auto**, puis clique sur **Interagir**.
+- Dans la page Overlay Studio, choisis **Podcast**, entre les mêmes noms, port et mot de passe que dans ta collection, puis clique sur **Ouvrir les réglages de la régie**.
+
+**Quoi changer :**
+
+| Problème | Réglage |
+|---|---|
+| La caméra ne sort pas quand quelqu'un parle | Glisse le curseur de son micro vers la gauche |
+| La caméra sort quand personne ne parle | Glisse le curseur de son micro vers la droite |
+| La mauvaise personne sort | Monte **Ignorer la voix du voisin** |
+| Ça change trop souvent | Monte **Durée minimum d'un plan** |
+| Ça réagit trop lentement | Baisse **Réaction** |
+
+Pour régler un micro, faites parler une personne à la fois. La barre doit dépasser la ligne blanche quand elle parle, et rester en dessous quand elle se tait.
+
+**Pour l'allumer ou l'éteindre,** appuie sur la touche **AUTO** du Stream Deck, ou sur le bouton en haut des réglages. Si tu changes de scène à la main, la régie attend 15 secondes avant de reprendre.
 
 ### Licence
 

@@ -127,7 +127,7 @@ $('regl').innerHTML = Object.keys(T.r).filter(k => k !== 'alterne' || ZOOMS.leng
   return `<div><label for="r_${k}">${T.r[k][0]}<span id="t_${k}"></span></label>` + (c ? `<input type="range" id="r_${k}" min="${c[0]}" max="${c[1]}" step="${c[2]}">`
     : `<select id="r_${k}">${MARGES.map((v, i) => `<option value="${v}">${T.marges[i]}</option>`).join('')}</select>`) + `<small>${T.r[k][1]}</small></div>`;
 }).join('');
-$('aide').textContent = T.aide; $('defaut').textContent = T.defaut;
+$('aide').textContent = T.aide; if (LG === 'en') $('titre').textContent = 'AUTO DIRECTOR'; $('defaut').textContent = T.defaut;
 function montre() {               // réglages → curseurs
   MICROS.forEach((_, i) => { $('s' + i).value = R.seuils[i]; $('v' + i).textContent = R.seuils[i] + ' dB'; $('l' + i).style.left = (R.seuils[i] + 60) / 60 * 100 + '%'; });
   for (const k in T.r) { const e = $('r_' + k); if (!e) continue; e.value = R[k];
