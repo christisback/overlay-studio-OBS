@@ -1,0 +1,310 @@
+/* Overlay Studio — écrans et thèmes. Toile 2560 × 1440 (OBS met à l'échelle). */
+@import url('polices/polices.css');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2560px; height: 1440px; overflow: hidden; background: transparent; }
+body { font-family: var(--texte); color: #fff; }
+
+/* ============ THÈMES : couleurs et polices ============ */
+body.neon  { --c1: #ff2bd6; --c2: #00f0ff; --c3: #8a2bff; --c4: #ffe14d; --fond: #07021a;
+             --titre: 'Orbitron', sans-serif; --texte: 'Rajdhani', sans-serif; }
+body.cyber { --c1: #fcee0a; --c2: #00f0ff; --c3: #ff003c; --c4: #ffffff; --fond: #0a0a0f;
+             --titre: 'Chakra Petch', sans-serif; --texte: 'Share Tech Mono', monospace; }
+body.pixel { --c1: #ff004d; --c2: #29adff; --c3: #00e436; --c4: #ffec27; --fond: #1d2b53;
+             --titre: 'Press Start 2P', monospace; --texte: 'VT323', monospace; }
+body.luxe  { --c1: #d4af37; --c2: #f5e6a8; --c3: #8a6d1f; --c4: #fff4cf; --fond: #0b0905;
+             --titre: 'Cinzel', serif; --texte: 'Montserrat', sans-serif; }
+
+/* ============ Éléments communs ============ */
+.calque { position: absolute; inset: 0; overflow: hidden; }
+.texte-centre { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; }
+.titre { font-family: var(--titre); font-weight: 900; }
+.sous  { font-family: var(--titre); font-weight: 700; }
+.ligne { font-family: var(--texte); font-weight: 700; }
+
+/* Lueur des textes, selon le thème */
+.neon .brille1 { color: #fff; text-shadow: 0 0 6px var(--c1), 0 0 20px var(--c1), 0 0 48px var(--c1); }
+.neon .brille2 { color: #fff; text-shadow: 0 0 6px var(--c2), 0 0 20px var(--c2), 0 0 48px var(--c2); }
+.cyber .brille1 { color: var(--c1); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 6px 0 0 var(--c3), -6px 0 0 var(--c2); }
+.cyber .brille2 { color: var(--c2); text-shadow: 3px 0 0 var(--c3); }
+.pixel .brille1 { color: var(--c4); text-shadow: 8px 8px 0 var(--c1), 16px 16px 0 #000; }
+.pixel .brille2 { color: #fff; text-shadow: 6px 6px 0 var(--c2), 12px 12px 0 #000; }
+.luxe .brille1, .luxe .brille2 { background: linear-gradient(100deg, var(--c3) 0%, var(--c1) 25%, var(--c4) 45%, var(--c1) 60%, var(--c3) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: reflet 6s linear infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.8)); }
+@keyframes reflet { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.ligne-claire { color: #eef6ff; }
+.neon .ligne-claire { text-shadow: 0 0 14px var(--c3); }
+.cyber .ligne-claire { color: var(--c2); }
+.pixel .ligne-claire { color: #fff; text-shadow: 4px 4px 0 #000; }
+.luxe .ligne-claire { color: var(--c2); letter-spacing: 6px; }
+
+/* ============ DÉCORS plein écran ============ */
+/* --- Néon synthwave --- */
+.neon .decor { background: radial-gradient(ellipse at 50% 38%, #2a0b5c 0%, #12043a 45%, var(--fond) 80%); }
+.neon .soleil { position: absolute; left: 50%; top: 38%; width: 620px; height: 620px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: linear-gradient(180deg, var(--c4) 0%, #ff7a3d 45%, var(--c1) 100%);
+  box-shadow: 0 0 120px #ff2bd688, 0 0 260px #ff7a3d55;
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 34px, transparent 34px 44px); mask: repeating-linear-gradient(180deg, #000 0 34px, transparent 34px 44px); }
+.neon .grille { position: absolute; left: -50%; right: -50%; bottom: 0; height: 56%; transform-origin: 50% 0;
+  transform: perspective(500px) rotateX(62deg);
+  background-image: linear-gradient(var(--c1) 3px, transparent 3px), linear-gradient(90deg, var(--c1) 3px, transparent 3px);
+  background-size: 140px 140px; animation: avance 1.6s linear infinite; filter: drop-shadow(0 0 10px var(--c1)); opacity: .85; }
+.neon .horizon { position: absolute; left: 0; right: 0; top: 44%; height: 4px; background: var(--c2); box-shadow: 0 0 30px 8px var(--c2); }
+@keyframes avance { from { background-position: 0 0; } to { background-position: 0 140px; } }
+
+/* --- Cyberpunk --- */
+.cyber .decor { background: linear-gradient(160deg, #14141c 0%, var(--fond) 60%, #1a0008 100%); }
+.cyber .grille { position: absolute; inset: 0; opacity: .25;
+  background-image: linear-gradient(var(--c2) 1px, transparent 1px), linear-gradient(90deg, var(--c2) 1px, transparent 1px);
+  background-size: 80px 80px; }
+.cyber .panneau { position: absolute; left: -200px; top: 0; width: 900px; height: 100%; background: var(--c1);
+  clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%); opacity: .92; }
+.cyber .panneau2 { position: absolute; right: -100px; bottom: 0; width: 700px; height: 46%; background: var(--c3);
+  clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%); opacity: .85; }
+.cyber .rayures { position: absolute; left: 0; right: 0; height: 46px;
+  background: repeating-linear-gradient(-45deg, var(--c1) 0 30px, #000 30px 60px); }
+.cyber .balayage { position: absolute; left: 0; right: 0; height: 160px;
+  background: linear-gradient(180deg, transparent, rgba(0,240,255,.18), transparent); animation: balaie 3.2s linear infinite; }
+@keyframes balaie { from { top: -160px; } to { top: 1440px; } }
+.cyber .code { position: absolute; font-family: var(--texte); font-size: 26px; color: rgba(0,0,0,.75); line-height: 1.5; white-space: pre; }
+.cyber .glitch { animation: glitch 3.5s steps(1) infinite; }
+@keyframes glitch { 0%, 86%, 100% { transform: none; clip-path: none; }
+  88% { transform: translateX(-14px); clip-path: inset(10% 0 55% 0); } 90% { transform: translateX(18px); clip-path: inset(50% 0 12% 0); }
+  92% { transform: translateX(-6px); clip-path: inset(30% 0 30% 0); } 94% { transform: none; clip-path: none; } }
+
+/* --- Pixel 8-bit --- */
+.pixel .decor { background: linear-gradient(180deg, #000 0%, var(--fond) 55%, #7e2553 100%); image-rendering: pixelated; }
+.pixel .etoile-px { position: absolute; width: 8px; height: 8px; background: #fff; animation: clin 1.4s steps(2) infinite; }
+@keyframes clin { 50% { opacity: 0; } }
+.pixel .montagne { position: absolute; bottom: 220px; width: 900px; height: 420px; background: #5f574f;
+  clip-path: polygon(0 100%, 0 80%, 10% 80%, 10% 60%, 20% 60%, 20% 40%, 30% 40%, 30% 20%, 40% 20%, 40% 0, 60% 0, 60% 20%, 70% 20%, 70% 40%, 80% 40%, 80% 60%, 90% 60%, 90% 80%, 100% 80%, 100% 100%); }
+.pixel .sol { position: absolute; left: 0; right: 0; bottom: 0; height: 220px;
+  background: repeating-linear-gradient(90deg, var(--c3) 0 40px, #008751 40px 80px); border-top: 16px solid #ab5236; }
+.pixel .nuage { position: absolute; width: 240px; height: 64px; background: #fff;
+  box-shadow: 40px -32px 0 #fff, 120px -32px 0 #fff, 160px 0 0 #fff; animation: nuage 40s linear infinite; }
+@keyframes nuage { from { transform: translateX(-400px); } to { transform: translateX(2900px); } }
+.pixel .lignes-tv, .neon .lignes-tv { position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 3px, transparent 3px 6px); }
+.pixel .clignote { animation: clin 1s steps(2) infinite; }
+
+/* --- Or et noir luxe --- */
+.luxe .decor { background: radial-gradient(ellipse at 50% 45%, #2a2110 0%, #120e06 45%, #000 85%); }
+.luxe .rayons { position: absolute; left: 50%; top: 45%; width: 3400px; height: 3400px; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(212,175,55,.10) 0 4deg, transparent 4deg 12deg);
+  animation: tourne-lent 120s linear infinite; }
+@keyframes tourne-lent { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.luxe .bordure { position: absolute; inset: 40px; border: 3px solid var(--c1); }
+.luxe .bordure::after { content: ''; position: absolute; inset: 14px; border: 1px solid rgba(212,175,55,.6); }
+.luxe .ornement { position: absolute; width: 34px; height: 34px; background: var(--c1); transform: rotate(45deg); box-shadow: 0 0 20px var(--c1); }
+.luxe .etincelle { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--c4);
+  box-shadow: 0 0 12px 3px var(--c1); animation: etincelle 5s ease-in-out infinite; opacity: 0; }
+@keyframes etincelle { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-220px); } }
+
+/* ============ CADRE DE LA CAM ============ */
+.cadre { position: absolute; }
+.neon .cadre { border-radius: 22px; padding: 7px;
+  background: conic-gradient(from var(--angle), var(--c2), var(--c3), var(--c1), var(--c4), var(--c2));
+  animation: tourne 4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  filter: drop-shadow(0 0 14px var(--c2)) drop-shadow(0 0 30px var(--c1)); }
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes tourne { to { --angle: 360deg; } }
+.cyber .cadre { border: 8px solid var(--c1); clip-path: polygon(0 0, calc(100% - 50px) 0, 100% 50px, 100% 100%, 50px 100%, 0 calc(100% - 50px));
+  box-shadow: inset 0 0 0 3px #000; }
+.cyber .cadre::after { content: ''; position: absolute; right: -8px; top: -8px; width: 70px; height: 70px; background: var(--c1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.pixel .cadre { border: 12px solid #fff; box-shadow: 0 0 0 12px var(--c2), 0 0 0 24px #000, 12px 12px 0 24px var(--c1); }
+.luxe .cadre { border: 3px solid var(--c1); box-shadow: 0 0 30px rgba(212,175,55,.45); }
+.luxe .cadre::after { content: ''; position: absolute; inset: -14px; border: 1px solid rgba(212,175,55,.7); }
+
+.etiquette { position: absolute; font-family: var(--titre); font-weight: 900; white-space: nowrap; }
+.neon .etiquette { padding: 8px 26px; font-size: 30px; letter-spacing: 6px; border-radius: 10px;
+  background: linear-gradient(90deg, var(--c1), var(--c3)); box-shadow: 0 0 22px var(--c1); }
+.cyber .etiquette { padding: 6px 24px; font-size: 32px; letter-spacing: 3px; background: var(--c1); color: #000;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+.pixel .etiquette { padding: 10px 20px; font-size: 22px; background: var(--c1); border: 6px solid #fff; box-shadow: 6px 6px 0 #000; }
+.luxe .etiquette { padding: 8px 30px; font-size: 30px; letter-spacing: 8px; color: #000;
+  background: linear-gradient(90deg, var(--c3), var(--c1), var(--c4), var(--c1), var(--c3)); }
+
+/* ============ BANDEAU DU BAS (écran gaming) ============ */
+#bandeau { position: absolute; left: 0; right: 0; top: 1350px; height: 90px; display: flex; align-items: center; }
+.neon #bandeau { background: linear-gradient(90deg, rgba(7,2,26,.92), rgba(30,6,70,.88) 50%, rgba(7,2,26,.92));
+  border-top: 3px solid var(--c2); box-shadow: 0 -6px 30px rgba(0,240,255,.45); }
+.cyber #bandeau { background: rgba(10,10,15,.94); border-top: 6px solid var(--c1); }
+.pixel #bandeau { background: #000; border-top: 8px solid #fff; box-shadow: 0 -8px 0 var(--c2); }
+.luxe #bandeau { background: linear-gradient(180deg, rgba(20,15,6,.95), rgba(0,0,0,.95)); border-top: 2px solid var(--c1); }
+#logo { font-family: var(--titre); font-weight: 900; font-size: 44px; letter-spacing: 5px; padding: 0 40px; white-space: nowrap; }
+.pixel #logo { font-size: 30px; letter-spacing: 0; }
+#defile { flex: 1; overflow: hidden; height: 100%; display: flex; align-items: center; border-left: 3px solid var(--c1); border-right: 3px solid var(--c1); }
+#defile span { font-family: var(--texte); font-weight: 700; font-size: 38px; white-space: nowrap; padding-left: 100%;
+  animation: defile 28s linear infinite; color: #eef6ff; }
+.pixel #defile span { font-size: 46px; }
+@keyframes defile { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+#droite { display: flex; align-items: center; gap: 30px; padding: 0 40px; font-family: var(--titre); font-size: 34px; }
+.pixel #droite { font-size: 24px; }
+#heure { color: var(--c2); font-weight: 700; }
+.point-live { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #ff2b4a; margin-right: 12px;
+  box-shadow: 0 0 14px #ff2b4a; animation: pulse 1.2s ease-in-out infinite; vertical-align: middle; }
+.pixel .point-live { border-radius: 0; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* ============ PANNEAU D'INFORMATION (cinéma, musique) ============ */
+.panneau-info { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+  text-align: center; padding: 40px 30px; overflow: hidden; }
+.neon .panneau-info { background: rgba(7,2,26,.82); border: 3px solid var(--c1); border-radius: 22px; box-shadow: 0 0 30px var(--c1), inset 0 0 40px rgba(255,43,214,.25); }
+.cyber .panneau-info { background: rgba(10,10,15,.9); border-left: 10px solid var(--c1); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 60px), calc(100% - 60px) 100%, 0 100%); }
+.pixel .panneau-info { background: #000; border: 10px solid #fff; box-shadow: 0 0 0 10px var(--c2), 14px 14px 0 10px #000; }
+.luxe .panneau-info { background: rgba(0,0,0,.85); border: 2px solid var(--c1); outline: 1px solid rgba(212,175,55,.5); outline-offset: -14px; }
+.pi-etiquette { font-family: var(--titre); font-weight: 900; font-size: 34px; letter-spacing: 8px; padding: 8px 24px; }
+.neon .pi-etiquette { background: linear-gradient(90deg, var(--c1), var(--c3)); border-radius: 10px; }
+.cyber .pi-etiquette { background: var(--c1); color: #000; }
+.pixel .pi-etiquette { background: var(--c1); font-size: 22px; letter-spacing: 2px; }
+.luxe .pi-etiquette { color: #000; background: linear-gradient(90deg, var(--c3), var(--c1), var(--c4), var(--c1), var(--c3)); }
+.pi-titre { font-family: var(--titre); font-weight: 900; font-size: 64px; line-height: 1.15; white-space: normal; word-break: break-word; }
+.pixel .pi-titre { font-size: 38px; line-height: 1.5; }
+.pi-nom { font-family: var(--titre); font-weight: 700; font-size: 34px; letter-spacing: 4px; white-space: nowrap; }
+.pixel .pi-nom { font-size: 22px; letter-spacing: 0; }
+.pi-icone { font-size: 150px; line-height: 1; filter: drop-shadow(0 0 24px var(--c1)); }
+.egaliseur { display: flex; align-items: flex-end; gap: 12px; height: 240px; }
+.egaliseur span { width: 26px; height: 100%; background: linear-gradient(0deg, var(--c2), var(--c1)); transform-origin: bottom;
+  animation: egal 1s ease-in-out infinite alternate; }
+.neon .egaliseur span { box-shadow: 0 0 14px var(--c1); border-radius: 6px 6px 0 0; }
+.luxe .egaliseur span { background: linear-gradient(0deg, var(--c3), var(--c4)); }
+@keyframes egal { from { transform: scaleY(.12); } to { transform: scaleY(1); } }
+
+/* ======================================================================
+   LOT 2 — THÈMES CINÉMA : Salle rétro, Film noir, Drive-in 50s, Hollywood
+   ====================================================================== */
+body.retro     { --c1: #e63946; --c2: #ffd166; --c3: #8b0f1f; --c4: #fff3d6; --fond: #1a0306;
+                 --titre: 'Limelight', serif; --texte: 'Montserrat', sans-serif; }
+body.noir      { --c1: #f2f2f2; --c2: #c9c9c9; --c3: #555555; --c4: #e8dfc8; --fond: #050505;
+                 --titre: 'Special Elite', monospace; --texte: 'Special Elite', monospace; }
+body.drivein   { --c1: #ff4f9a; --c2: #2ee6d6; --c3: #ff9f1c; --c4: #fff4d6; --fond: #140f3a;
+                 --titre: 'Lobster', cursive; --texte: 'Montserrat', sans-serif; }
+body.hollywood { --c1: #f5c542; --c2: #ffffff; --c3: #c8102e; --c4: #ffe9a8; --fond: #07070d;
+                 --titre: 'Playfair Display', serif; --texte: 'Montserrat', sans-serif; }
+
+/* --- Lueur des textes --- */
+.retro .brille1 { color: var(--c4); text-shadow: 0 0 8px var(--c2), 0 0 26px var(--c2), 5px 5px 0 var(--c3); }
+.retro .brille2 { color: var(--c2); text-shadow: 3px 3px 0 var(--c3), 0 0 18px rgba(255,209,102,.6); }
+.retro .ligne-claire { color: var(--c4); }
+.noir .brille1 { color: var(--c1); text-shadow: 6px 6px 0 #000, 0 0 40px rgba(255,255,255,.25); }
+.noir .brille2 { color: var(--c2); text-shadow: 4px 4px 0 #000; }
+.noir .ligne-claire { color: var(--c4); }
+.drivein .brille1 { color: var(--c4); text-shadow: 4px 4px 0 var(--c1), 8px 8px 0 var(--c3), 0 0 34px var(--c1); }
+.drivein .brille2 { color: var(--c2); text-shadow: 3px 3px 0 var(--fond), 0 0 22px var(--c2); }
+.drivein .ligne-claire { color: var(--c4); text-shadow: 3px 3px 0 var(--fond); }
+.drivein .titre, .drivein .sous { letter-spacing: 2px !important; font-weight: 400; }
+.hollywood .brille1 { background: linear-gradient(180deg, #fff8d8 0%, var(--c1) 50%, #a8740a 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; filter: drop-shadow(0 0 18px rgba(245,197,66,.55)) drop-shadow(4px 4px 0 #000); }
+.hollywood .brille2 { color: #fff; text-shadow: 0 0 18px var(--c1), 3px 3px 0 var(--c3); }
+.hollywood .ligne-claire { color: var(--c4); letter-spacing: 5px; }
+
+/* --- Salle rétro : rideaux de velours, lambrequin, ampoules de marquise --- */
+.retro .decor { background: radial-gradient(ellipse at 50% 50%, #4a0812 0%, #24040a 55%, #0d0103 100%); }
+.retro .rideau { position: absolute; top: 0; width: 470px; height: 100%;
+  background: repeating-linear-gradient(90deg, #4f0710 0, #b3122a 45px, #d42a40 60px, #7a0d1a 95px, #4f0710 120px);
+  box-shadow: 0 0 80px 20px rgba(0,0,0,.7); }
+.retro .rideau.g { left: 0; border-bottom-right-radius: 70% 12%; }
+.retro .rideau.d { right: 0; border-bottom-left-radius: 70% 12%; }
+.retro .lambrequin { position: absolute; left: 0; right: 0; top: 0; height: 150px;
+  background: repeating-linear-gradient(90deg, #7a0d1a 0, #c21b33 60px, #7a0d1a 120px);
+  -webkit-mask: radial-gradient(circle at 60px 0, #000 118px, transparent 120px) 0 0 / 120px 150px repeat-x, linear-gradient(#000 0 70px, transparent 70px);
+  mask: radial-gradient(circle at 60px 0, #000 118px, transparent 120px) 0 0 / 120px 150px repeat-x, linear-gradient(#000 0 70px, transparent 70px); }
+.retro .frange { position: absolute; left: 0; right: 0; top: 66px; height: 10px; background: repeating-linear-gradient(90deg, var(--c2) 0 6px, #b8860b 6px 10px); }
+.retro .ampoule { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #fff6d0;
+  box-shadow: 0 0 10px 4px var(--c2), 0 0 26px 8px rgba(255,209,102,.5); animation: chenillard 1.2s steps(1) infinite; }
+@keyframes chenillard { 50% { background: #6b4a10; box-shadow: none; } }
+
+/* --- Film noir : stores vénitiens, grain, rayures de pellicule --- */
+.noir .decor { background: radial-gradient(ellipse at 60% 40%, #3a3a3a 0%, #151515 50%, #000 90%); }
+.noir .stores { position: absolute; left: 900px; top: -300px; width: 2200px; height: 2000px; transform: rotate(-22deg) skewX(-12deg);
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.13) 0 70px, transparent 70px 120px);
+  -webkit-mask: radial-gradient(ellipse at 40% 45%, #000 20%, transparent 65%); mask: radial-gradient(ellipse at 40% 45%, #000 20%, transparent 65%); }
+.noir .grain { position: absolute; inset: -60px; opacity: .22; animation: grain .5s steps(4) infinite;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>"); }
+@keyframes grain { 25% { transform: translate(-30px, 20px); } 50% { transform: translate(20px, -30px); } 75% { transform: translate(-10px, -20px); } }
+.noir .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.85) 100%); }
+.noir .rayure { position: absolute; top: 0; width: 3px; height: 100%; background: rgba(255,255,255,.35); animation: rayure 2.3s steps(1) infinite; }
+@keyframes rayure { 0%, 60% { opacity: 0; } 62%, 70% { opacity: 1; } 72%, 100% { opacity: 0; } }
+.noir .fumee { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(80px);
+  background: radial-gradient(circle, rgba(200,200,200,.18), transparent 70%); animation: fumee 18s ease-in-out infinite alternate; }
+@keyframes fumee { to { transform: translate(260px, -180px) scale(1.3); } }
+
+/* --- Drive-in 50s : ciel au coucher du soleil, grand écran, autos, enseigne --- */
+.drivein .decor { background: linear-gradient(180deg, #0b0830 0%, #2a1a6b 42%, #c2407a 74%, #ff9f1c 92%, #ffcf6b 100%); }
+.drivein .etoile { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: clin 2.4s ease-in-out infinite; }
+.drivein .toile { position: absolute; left: 230px; top: 80px; width: 2100px; height: 500px; border: 12px solid #e9e2cc;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); box-shadow: 0 0 60px rgba(255,255,255,.25); }
+.drivein .poteau { position: absolute; top: 590px; width: 34px; height: 700px; background: #1a1240; }
+.drivein .colline { position: absolute; left: -100px; right: -100px; bottom: 0; height: 210px; background: #0d0826; border-radius: 50% 50% 0 0 / 60px 60px 0 0; }
+.drivein .auto { position: absolute; bottom: 30px; width: 230px; height: 58px; background: #07051a; border-radius: 30px 40px 10px 10px; }
+.drivein .auto::before { content: ''; position: absolute; left: 50px; top: -44px; width: 120px; height: 48px; background: #07051a; border-radius: 40px 40px 0 0; }
+.drivein .auto::after { content: ''; position: absolute; right: 8px; top: 18px; width: 14px; height: 10px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 14px 4px #ff3b3b; }
+.drivein .enseigne { position: absolute; left: 2090px; top: 650px; padding: 14px 34px; font-family: 'Lobster', cursive; font-size: 74px; color: #fff;
+  border: 6px solid var(--c2); border-radius: 26px; background: rgba(20,15,58,.85);
+  text-shadow: 0 0 10px var(--c1), 0 0 30px var(--c1); box-shadow: 0 0 24px var(--c2), inset 0 0 18px var(--c2); animation: enseigne 3s steps(1) infinite; }
+.drivein .fleche { position: absolute; left: 2200px; top: 820px; width: 220px; height: 70px; background: var(--c3);
+  clip-path: polygon(0 25%, 65% 25%, 65% 0, 100% 50%, 65% 100%, 65% 75%, 0 75%); filter: drop-shadow(0 0 16px var(--c3)); animation: clin 1s steps(2) infinite; }
+@keyframes enseigne { 0%, 88% { opacity: 1; } 90% { opacity: .3; } 92% { opacity: 1; } 94% { opacity: .4; } 96%, 100% { opacity: 1; } }
+
+/* --- Hollywood : projecteurs, tapis rouge, étoiles, flashs --- */
+.hollywood .decor { background: radial-gradient(ellipse at 50% 30%, #2a2040 0%, #110d1f 50%, #050509 100%); }
+.hollywood .projecteur { position: absolute; bottom: -20px; width: 460px; height: 1900px; transform-origin: 50% 100%; mix-blend-mode: screen;
+  background: linear-gradient(0deg, rgba(255,244,214,.55), rgba(255,244,214,.18) 45%, rgba(255,244,214,0) 95%);
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); filter: blur(10px); animation: balaye 7s ease-in-out infinite alternate; }
+.hollywood .projecteur.g { left: 330px; --de: -28deg; --a: 6deg; }
+.hollywood .projecteur.d { right: 330px; --de: 28deg; --a: -6deg; animation-delay: -3.5s; }
+@keyframes balaye { from { transform: rotate(var(--de)); } to { transform: rotate(var(--a)); } }
+.hollywood .tapis { position: absolute; left: 50%; bottom: 0; width: 1500px; height: 560px; transform: translateX(-50%);
+  background: linear-gradient(180deg, #5a0010, var(--c3) 60%, #e0213f); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+.hollywood .cordon { position: absolute; bottom: 10px; width: 18px; height: 110px; background: linear-gradient(90deg, #a8740a, var(--c1), #a8740a); border-radius: 9px 9px 0 0; }
+.hollywood .cordon::before { content: ''; position: absolute; left: -12px; top: -30px; width: 42px; height: 42px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 20px var(--c1); }
+.hollywood .etoile-or { position: absolute; width: 150px; height: 150px; background: linear-gradient(135deg, #fff8d8, var(--c1), #a8740a);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 20px rgba(245,197,66,.7)); }
+.hollywood .flash { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; opacity: 0;
+  box-shadow: 0 0 40px 24px rgba(255,255,255,.9); animation: flash 4s linear infinite; }
+@keyframes flash { 0%, 92% { opacity: 0; } 93% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+/* --- Cadres de la cam --- */
+.retro .cadre { border: 10px solid var(--c2); border-radius: 12px; box-shadow: 0 0 0 6px var(--c3), 0 0 36px rgba(255,209,102,.6); }
+.noir .cadre { border: 8px solid #eee; box-shadow: 0 0 0 4px #000, 0 30px 80px #000; }
+.drivein .cadre { border: 10px solid var(--c4); border-radius: 28px; box-shadow: 0 0 0 8px var(--c1), 0 0 44px var(--c1); }
+.hollywood .cadre { border: 6px solid var(--c1); box-shadow: 0 0 0 4px #000, 0 0 0 12px var(--c3), 0 0 44px rgba(245,197,66,.6); }
+
+/* --- Étiquettes du nom --- */
+.retro .etiquette { padding: 8px 28px; font-size: 32px; letter-spacing: 4px; color: var(--c4); background: var(--c1); border: 4px solid var(--c2); border-radius: 8px; box-shadow: 0 0 18px rgba(255,209,102,.5); }
+.noir .etiquette { padding: 8px 26px; font-size: 32px; letter-spacing: 3px; color: #000; background: var(--c1); box-shadow: 6px 6px 0 #000; }
+.drivein .etiquette { padding: 4px 34px; font-size: 40px; font-weight: 400; color: #fff; background: var(--c1); border-radius: 40px; box-shadow: 5px 5px 0 var(--c3); }
+.hollywood .etiquette { padding: 8px 30px; font-size: 30px; letter-spacing: 5px; color: #fff; background: var(--c3); border: 3px solid var(--c1); }
+
+/* --- Bandeau du bas --- */
+.retro #bandeau { background: linear-gradient(180deg, #5e0a14, #24040a); border-top: 5px solid var(--c2); box-shadow: 0 -6px 26px rgba(255,209,102,.35); }
+.noir #bandeau { background: #000; border-top: 2px solid #ddd; }
+.drivein #bandeau { background: linear-gradient(90deg, #140f3a, #2a1a6b 50%, #140f3a); border-top: 5px solid var(--c2); }
+.drivein #logo { font-weight: 400; letter-spacing: 1px; }
+.hollywood #bandeau { background: #0b0b12; border-top: 4px solid var(--c1); box-shadow: 0 -10px 0 var(--c3); }
+
+/* --- Panneau d'information --- */
+.retro .panneau-info { background: rgba(26,3,6,.9); border: 8px double var(--c2); border-radius: 14px; box-shadow: 0 0 30px rgba(255,209,102,.4); }
+.noir .panneau-info { background: rgba(0,0,0,.9); border: 2px solid #ddd; outline: 1px solid #777; outline-offset: -14px; }
+.drivein .panneau-info { background: rgba(20,15,58,.9); border: 6px solid var(--c2); border-radius: 30px; box-shadow: 0 0 30px var(--c2); }
+.hollywood .panneau-info { background: rgba(7,7,13,.9); border: 4px solid var(--c1); box-shadow: 0 0 0 8px var(--c3), 0 0 30px rgba(245,197,66,.5); }
+.retro .pi-etiquette { background: var(--c1); color: var(--c4); border: 3px solid var(--c2); }
+.noir .pi-etiquette { background: var(--c1); color: #000; }
+.drivein .pi-etiquette { background: var(--c1); border-radius: 30px; font-weight: 400; letter-spacing: 2px; }
+.hollywood .pi-etiquette { background: var(--c3); color: #fff; border: 2px solid var(--c1); }
+.drivein .pi-titre, .drivein .pi-nom { font-weight: 400; letter-spacing: 1px; }
+.retro .egaliseur span { background: linear-gradient(0deg, var(--c1), var(--c2)); }
+.noir .egaliseur span { background: linear-gradient(0deg, #555, #eee); }
+.hollywood .egaliseur span { background: linear-gradient(0deg, var(--c3), var(--c1)); }
+
+/* ============ PODCAST : nom de la personne en plan serré ============ */
+.tiers-nom { font-size: 58px !important; padding: 12px 44px !important; }
+.pixel .tiers-nom { font-size: 40px !important; }
+.tiers-titre { position: absolute; font-size: 40px; white-space: nowrap; text-shadow: 0 3px 10px rgba(0,0,0,.9); }
+.carte-sujet { left: 50%; top: 60px; transform: translateX(-50%); width: auto; max-width: 1900px; min-width: 900px; gap: 18px; padding: 30px 60px; }
+.carte-sujet .pi-titre { font-size: 70px; }
+.pixel .carte-sujet .pi-titre { font-size: 40px; }

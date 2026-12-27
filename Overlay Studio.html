@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay Studio</title>
+<link rel="stylesheet" href="overlays/polices/polices.css">
+<style>
+  :root { --fond: #0d0b17; --carte: #17142a; --bord: #2c2650; --texte: #ece9ff; --doux: #a59fcf; --accent: #ff2bd6; --accent2: #00f0ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.5 'Montserrat', system-ui, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--bord);
+           background: linear-gradient(90deg, #1a0f33, #0d0b17); position: sticky; top: 0; z-index: 5; }
+  h1 { margin: 0; font: 900 26px 'Orbitron', sans-serif; letter-spacing: 2px; }
+  h1 b { color: var(--accent); text-shadow: 0 0 14px var(--accent); }
+  .langues button { background: none; border: 1px solid var(--bord); color: var(--doux); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+  .langues button.actif { border-color: var(--accent2); color: var(--accent2); }
+  main { display: grid; grid-template-columns: 460px 1fr; gap: 28px; padding: 28px 32px; max-width: 1700px; margin: auto; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; }
+  h2 { margin: 0 0 14px; font: 700 15px 'Orbitron', sans-serif; letter-spacing: 2px; color: var(--accent2); text-transform: uppercase; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--doux); margin: 12px 0 5px; }
+  textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--bord); background: #0f0c1f; color: var(--texte); font: inherit; resize: vertical; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--bord); background: #0f0c1f; color: var(--texte); font: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--accent2); }
+  .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .themes, .types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .theme, .type { border: 2px solid var(--bord); border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; font-weight: 700; }
+  #bloc_podcast .rangee input { margin-bottom: 6px; }
+  .theme.actif, .type.actif { border-color: var(--accent); box-shadow: 0 0 18px #ff2bd655; }
+  .theme span { display: block; height: 46px; border-radius: 8px; margin-bottom: 8px; }
+  .type i { display: block; font-style: normal; font-size: 30px; line-height: 1.3; }
+  .type small { display: block; font-weight: 400; font-size: 12px; color: var(--doux); }
+  .t-neon span { background: linear-gradient(135deg, #2a0b5c, #ff2bd6, #00f0ff); }
+  .t-cyber span { background: linear-gradient(135deg, #fcee0a 0 45%, #0a0a0f 45% 75%, #ff003c 75%); }
+  .t-pixel span { background: linear-gradient(180deg, #1d2b53 0 60%, #00e436 60%); }
+  .t-retro span { background: repeating-linear-gradient(90deg, #7a0d1a 0 10px, #c21b33 10px 20px); box-shadow: inset 0 6px 0 #ffd166, inset 0 -6px 0 #ffd166; }
+  .t-noir span { background: repeating-linear-gradient(160deg, #0a0a0a 0 9px, #5a5a5a 9px 15px); }
+  .t-drivein span { background: linear-gradient(180deg, #140f3a 0%, #2a1a6b 35%, #c2407a 70%, #ff9f1c 100%); }
+  .t-hollywood span { background: linear-gradient(90deg, #07070d 0 30%, #c8102e 30% 70%, #07070d 70%); box-shadow: inset 0 0 0 4px #f5c542; }
+  .groupe { margin: 16px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--doux); }
+  .t-luxe span { background: linear-gradient(135deg, #000, #8a6d1f, #f5e6a8, #d4af37, #000); }
+  details summary { cursor: pointer; font-weight: 700; color: var(--doux); margin-top: 6px; }
+  .apercus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .apercu { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--bord);
+            background: repeating-linear-gradient(45deg, #26233a 0 20px, #2d2944 20px 40px); }
+  .apercu .jeu { position: absolute; display: grid; place-items: center; font: 900 28px 'Orbitron', sans-serif; color: #ffffff33; letter-spacing: 6px;
+                 background: repeating-linear-gradient(45deg, #34304d 0 14px, #3b3657 14px 28px); }
+  .apercu .jeu[data-petit] { font-size: 15px; letter-spacing: 3px; }
+  .apercu iframe { position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .apercu .nom-ecran { position: absolute; left: 10px; top: 8px; background: #000a; padding: 2px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+  .gros-bouton { width: 100%; padding: 18px; font: 900 18px 'Orbitron', sans-serif; letter-spacing: 2px; color: #fff; border: 0; border-radius: 12px; cursor: pointer;
+                 background: linear-gradient(90deg, var(--accent), #8a2bff); box-shadow: 0 0 26px #ff2bd666; }
+  .gros-bouton.deck { background: linear-gradient(90deg, #00b8d4, #3a5bff); box-shadow: 0 0 26px #00f0ff55; margin-top: 12px; }
+  .gros-bouton:disabled { opacity: .4; cursor: not-allowed; }
+  .etapes { margin: 16px 0 0; padding-left: 22px; color: var(--doux); }
+  .etapes li { margin: 6px 0; }
+  .etapes b { color: var(--texte); }
+  .note { font-size: 13px; color: var(--doux); margin-top: 10px; }
+  .alerte { background: #3a0f1f; border: 1px solid #ff2b4a; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: none; }
+  .touches { margin-top: 14px; }
+  .touches .grille { display: grid; gap: 6px; margin-bottom: 10px; }
+  .touches .grille img, .touches .grille > div { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #000; }
+  .cam-plus { display: grid; grid-template-columns: 1fr 150px 40px; gap: 8px; margin-bottom: 8px; }
+  .cam-plus button { background: none; border: 1px solid var(--bord); color: var(--doux); border-radius: 8px; cursor: pointer; }
+  .vers-creer { margin-left: auto; margin-right: 24px; padding: 10px 22px; border-radius: 10px; color: #fff; text-decoration: none; font-weight: 900; background: linear-gradient(90deg, var(--accent), #8a2bff); }
+  #creer { scroll-margin-top: 100px; }
+  .touches .grille { max-width: 1000px; }
+  .cache { display: none; }
+  footer { text-align: center; color: var(--doux); font-size: 13px; padding: 20px; }
+  #don a { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 10px; border: 1px solid #ff4fb4; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OVERLAY <b>STUDIO</b></h1>
+  <a href="#creer" class="vers-creer" data-i="b_vers">⬇ Créer</a>
+  <div class="langues"><button data-lg="fr">Français</button> <button data-lg="en">English</button></div>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2 data-i="s_toi">1. Toi</h2>
+      <label data-i="l_nom">Ton nom de streamer</label>
+      <input id="n" maxlength="30" value="">
+      <div class="rangee">
+        <div><label data-i="l_langue">Langue des écrans</label>
+          <select id="lg"><option value="fr">Français</option><option value="en">English</option></select></div>
+        <div><label data-i="l_res">Résolution de ton OBS</label>
+          <select id="res"><option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="1280x720">1280 × 720</option><option value="3840x2160">3840 × 2160</option></select></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i="s_type">2. Type de stream</h2>
+      <div class="types">
+        <div class="type" data-ty="gaming"><i>🎮</i><b data-i="ty_gaming">Gaming</b><small data-i="ty_gaming_d">Jeu + webcam</small></div>
+        <div class="type" data-ty="cinema"><i>🎬</i><b data-i="ty_cinema">Cinéma</b><small data-i="ty_cinema_d">Film + petite webcam</small></div>
+        <div class="type" data-ty="irl"><i>☕</i><b data-i="ty_irl">IRL / Jasette</b><small data-i="ty_irl_d">Webcam plein écran</small></div>
+        <div class="type" data-ty="musique"><i>🎵</i><b data-i="ty_musique">Musique</b><small data-i="ty_musique_d">Webcam + égaliseur</small></div>
+        <div class="type" data-ty="podcast"><i>🎙️</i><b data-i="ty_podcast">Podcast</b><small data-i="ty_podcast_d">2 à 4 personnes, régie auto</small></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i="s_theme">3. Thème</h2>
+      <div class="themes">
+        <div class="theme t-neon" data-t="neon"><span></span><b data-i="th_neon">Néon synthwave</b></div>
+        <div class="theme t-cyber" data-t="cyber"><span></span><b>Cyberpunk</b></div>
+        <div class="theme t-pixel" data-t="pixel"><span></span><b>Pixel 8-bit</b></div>
+        <div class="theme t-luxe" data-t="luxe"><span></span><b data-i="th_luxe">Or et noir luxe</b></div>
+      </div>
+      <p class="groupe" data-i="g_cinema">Cinéma</p>
+      <div class="themes">
+        <div class="theme t-retro" data-t="retro"><span></span><b data-i="th_retro">Salle rétro</b></div>
+        <div class="theme t-noir" data-t="noir"><span></span><b data-i="th_noir">Film noir</b></div>
+        <div class="theme t-drivein" data-t="drivein"><span></span><b data-i="th_drivein">Drive-in 50s</b></div>
+        <div class="theme t-hollywood" data-t="hollywood"><span></span><b>Hollywood</b></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i="s_principal">4. Écran principal</h2>
+      <div id="bloc_cam"><label data-i="l_cam">Position de ta webcam</label>
+      <select id="cam">
+        <option value="bd" data-i="cam_bd">En bas à droite</option><option value="bg" data-i="cam_bg">En bas à gauche</option>
+        <option value="hd" data-i="cam_hd">En haut à droite</option><option value="hg" data-i="cam_hg">En haut à gauche</option>
+      </select></div>
+      <div id="bloc_titre"><label id="l_titre">Titre affiché</label><input id="titre" maxlength="60"></div>
+      <div id="bloc_podcast">
+        <label data-i="l_nb">Nombre de personnes</label>
+        <select id="nb"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select>
+        <label data-i="l_noms">Nom de chaque personne (dans l'ordre des micros)</label>
+        <div class="rangee"><input id="p1" maxlength="24"><input id="p2" maxlength="24"><input id="p3" maxlength="24"><input id="p4" maxlength="24"></div>
+        <label data-i="l_sujets">Sujets de l'épisode (un par ligne) — touche SUJET : affiche le suivant</label>
+        <textarea id="sujets" rows="4"></textarea>
+        <p class="note" data-i="n_ws">Régie auto : elle met à l'écran la caméra de la personne qui parle (un micro par personne). Dans OBS : Outils → Paramètres du serveur WebSocket → coche « Activer le serveur WebSocket ». Copie ici le port et le mot de passe affichés dans cette fenêtre.</p>
+        <div class="rangee"><div><label data-i="l_port">Port</label><input id="port" value="4455" maxlength="5"></div>
+        <div><label data-i="l_mdp">Mot de passe du serveur</label><input id="mdp" type="password" autocomplete="off"></div></div>
+        <div class="rangee"><div><label data-i="l_seuil">Sensibilité des micros</label>
+          <select id="seuil"><option value="-45" data-i="se_haut">Sensible (voix douces)</option><option value="-38" selected data-i="se_normal">Normale</option><option value="-30" data-i="se_bas">Peu sensible (pièce bruyante)</option></select></div>
+        <div><label data-i="l_tenue">Durée minimum d'un plan</label>
+          <select id="tenue"><option value="1500">1,5 s</option><option value="2500" selected>2,5 s</option><option value="4000">4 s</option><option value="6000">6 s</option></select></div></div>
+        <p class="note" data-i="n_tele">Régie télé : en plus de la caméra de chaque personne, des zooms et des caméras en plus (plan large, plan de côté). La régie change d'angle toute seule quand quelqu'un parle longtemps.</p>
+        <label data-i="l_plus">Caméras en plus</label>
+        <div id="cameras"></div>
+        <div class="langues"><button type="button" id="ajout_cam" data-i="b_cam"></button></div>
+        <p class="note" data-i="n_cam"></p>
+        <div class="rangee"><div><label data-i="l_zoom">Zoom sur chaque personne</label>
+          <select id="zoom"><option value="1" selected data-i="oui">Oui</option><option value="0" data-i="non">Non</option></select></div>
+        <div><label data-i="l_alterne">Changer d'angle après</label>
+          <select id="alterne"><option value="6000">6 s</option><option value="9000" selected>9 s</option><option value="14000">14 s</option><option value="0" data-i="al_0">Jamais</option></select></div></div>
+        <p class="note" data-i="n_panneau"></p>
+        <div class="langues"><button type="button" id="ouvre_regie" data-i="b_regie"></button> <button type="button" id="copie_regie" data-i="b_copie"></button></div>
+      </div>
+      <label data-i="l_msg">Texte qui défile en bas (vide = texte de base)</label>
+      <input id="msg" maxlength="300">
+      <label data-i="l_mot">Mot de l'effet glitch (vide = mot de base)</label>
+      <input id="mot" maxlength="20">
+    </section>
+
+    <section>
+      <h2 data-i="s_textes">5. Textes des écrans</h2>
+      <p class="note" data-i="n_textes">Laisse vide pour garder le texte de base.</p>
+      <details><summary data-i="d_debut">Écran « Ça commence bientôt »</summary>
+        <div class="rangee"><div><label data-i="l_t1">Titre</label><input id="d_t1" maxlength="40"></div>
+        <div><label data-i="l_t2">Sous-titre</label><input id="d_t2" maxlength="40"></div></div>
+        <label data-i="l_bas">Ligne du bas</label><input id="d_bas" maxlength="120">
+        <label data-i="l_min">Compte à rebours (minutes)</label><input id="min" type="number" min="1" max="60" value="5">
+      </details>
+      <details><summary data-i="d_pause">Écran « Pause »</summary>
+        <div class="rangee"><div><label data-i="l_t1">Titre</label><input id="p_t1" maxlength="40"></div>
+        <div><label data-i="l_t2">Sous-titre</label><input id="p_t2" maxlength="40"></div></div>
+      </details>
+      <details><summary data-i="d_fin">Écran de fin</summary>
+        <div class="rangee"><div><label data-i="l_t1">Titre</label><input id="f_t1" maxlength="40"></div>
+        <div><label data-i="l_t2">Sous-titre</label><input id="f_t2" maxlength="40"></div></div>
+        <label data-i="l_bas">Ligne du bas</label><input id="f_bas" maxlength="120">
+      </details>
+    </section>
+
+    <section>
+      <h2 data-i="s_widgets">6. Alertes et chat (facultatif)</h2>
+      <p class="note" data-i="n_widgets">Colle l'adresse de ta boîte d'alertes et de ton chat (Streamlabs, StreamElements, Twitch…).</p>
+      <label data-i="l_alertes">Adresse de la boîte d'alertes</label><textarea id="alertes" rows="4" placeholder="https://…"></textarea>
+      <label data-i="l_chat">Adresse du chat</label><input id="chat" placeholder="https://… ou ton nom de chaîne Twitch">
+    </section>
+
+    <section>
+      <h2 data-i="s_deck">7. Stream Deck (facultatif)</h2>
+      <label data-i="l_deck">Ton modèle de Stream Deck</label>
+      <select id="deck">
+        <option value="" data-i="deck_aucun">Je n'en ai pas</option>
+        <option value="mini">Stream Deck Mini (6)</option>
+        <option value="moyen">Stream Deck / MK.2 (15)</option>
+        <option value="xl">Stream Deck XL (32)</option>
+      </select>
+      <label data-i="l_style">Style des touches</label>
+      <select id="style_deck"><option value="lisible" data-i="st_lisible"></option><option value="neon" data-i="st_neon"></option><option value="glace" data-i="st_glace"></option><option value="arcade" data-i="st_arcade"></option><option value="image" data-i="st_image"></option><option value="sobre" data-i="st_sobre"></option><option value="pixel" data-i="st_pixel"></option><option value="bd" data-i="st_bd"></option><option value="pastel" data-i="st_pastel"></option><option value="theme" data-i="st_theme"></option></select>
+      <p class="note" data-i="n_style"></p>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2 data-i="s_apercu">Aperçu en direct</h2>
+      <div class="apercus" id="apercus"></div>
+    </section>
+    <section>
+      <div class="alerte" id="demo" data-i="demo">Ceci est la démo en ligne. Télécharge le pack gratuit pour créer ta collection OBS.</div>
+      <button class="gros-bouton" id="creer" data-i="b_creer">Créer ma collection OBS</button>
+      <button class="gros-bouton deck cache" id="creer_deck" data-i="b_deck">Créer mon profil Stream Deck</button>
+      <div class="touches" id="touches"></div>
+      <ol class="etapes" id="etapes"></ol>
+      <ol class="etapes" id="etapes_deck"></ol>
+      <p class="note" data-i="n_dossier">Garde ce dossier à la même place : OBS va chercher les écrans ici. Si tu le déplaces, clique de nouveau sur le bouton et importe la nouvelle collection.</p>
+    </section>
+  </div>
+</main>
+<footer>Overlay Studio · Christ is back<span id="don" class="cache"><br><a target="_blank" rel="noopener" data-i="b_don"></a></span></footer>
+
+<script src="overlays/dispositions.js"></script>
+<script>
+const I18N = {
+  fr: { s_toi: '1. Toi', l_nom: 'Ton nom de streamer', l_langue: 'Langue des écrans', l_res: 'Résolution de ton OBS (Paramètres → Vidéo → Résolution de base ; s\'ajuste toute seule depuis OBS 31)',
+        s_type: '2. Type de stream', ty_gaming: 'Gaming', ty_gaming_d: 'Jeu + webcam', ty_cinema: 'Cinéma', ty_cinema_d: 'Film + petite webcam',
+        ty_irl: 'IRL / Jasette', ty_irl_d: 'Webcam plein écran', ty_musique: 'Musique', ty_musique_d: 'Webcam + égaliseur', ty_podcast: 'Podcast', ty_podcast_d: '2 à 4 personnes, régie auto',
+        l_nb: 'Nombre de personnes', l_sujets: "Sujets de l'épisode (un par ligne) — touche SUJET : affiche le suivant", l_noms: "Nom de chaque personne (dans l'ordre des micros)", titre_podcast: "Titre de l'épisode (facultatif)",
+        n_ws: "Régie auto : elle met à l'écran la caméra de la personne qui parle (un micro par personne). Dans OBS : Outils → Paramètres du serveur WebSocket → coche « Activer le serveur WebSocket ». Copie ici le port et le mot de passe affichés dans cette fenêtre.",
+        n_panneau: "Réglages en direct : sensibilité de chaque micro, vitesse, durée des plans. À ouvrir quand OBS roule avec ta collection. Pour l'avoir dans OBS : copie l'adresse, puis menu Docks → Docks de navigateur personnalisés. L'adresse contient ton mot de passe WebSocket : ne la partage pas.",
+        b_regie: '🎚️ Ouvrir les réglages de la régie', b_copie: "Copier l'adresse", copie_ok: 'Copiée ✓',
+        l_port: 'Port', l_mdp: 'Mot de passe du serveur', l_seuil: 'Sensibilité des micros', se_haut: 'Sensible (voix douces)', se_normal: 'Normale', se_bas: 'Peu sensible (pièce bruyante)', l_tenue: "Durée minimum d'un plan",
+        n_tele: "Régie télé : en plus de la caméra de chaque personne, des zooms et des caméras en plus (plan large, plan de côté). La régie change d'angle toute seule quand quelqu'un parle longtemps.",
+        l_plus: 'Caméras en plus (en plus de celle de chaque personne)', b_cam: '➕ Ajouter une caméra', pl_large: 'Plan large', pl_cote: 'De côté / autre',
+        n_cam: "La première caméra « Plan large » devient la scène Plan large. Sans caméra large, on y voit toutes les webcams ensemble. « De côté » : la régie la montre quand quelqu'un parle longtemps.",
+        l_zoom: 'Zoom sur chaque personne', oui: 'Oui', non: 'Non', l_alterne: "Changer d'angle après", al_0: 'Jamais',
+        s_theme: '3. Thème', th_neon: 'Néon synthwave', th_luxe: 'Or et noir luxe', g_cinema: 'Cinéma', th_retro: 'Salle rétro', th_noir: 'Film noir', th_drivein: 'Drive-in 50s',
+        s_principal: '4. Écran principal', l_cam: 'Position de ta webcam', cam_bd: 'En bas à droite', cam_bg: 'En bas à gauche', cam_hd: 'En haut à droite', cam_hg: 'En haut à gauche',
+        titre_cinema: 'Titre du film (vide = « Le film de ce soir »)', titre_musique: 'Nom du set ou de la chanson (vide = « Le set de ce soir »)',
+        l_msg: 'Texte qui défile en bas (vide = texte de base)', l_mot: "Mot de l'effet glitch (vide = mot de base)",
+        s_textes: '5. Textes des écrans', n_textes: 'Laisse vide pour garder le texte de base.', d_debut: 'Écran « Ça commence bientôt »', d_pause: 'Écran « Pause »', d_fin: 'Écran de fin',
+        l_t1: 'Titre', l_t2: 'Sous-titre', l_bas: 'Ligne du bas', l_min: 'Compte à rebours (minutes)',
+        s_widgets: '6. Alertes et chat (facultatif)', n_widgets: "Colle les adresses de tes alertes et de ton chat (Streamlabs, StreamElements, Twitch, TriggerFyre…). Ces adresses sont privées : ne les montre pas en direct.",
+        l_alertes: "Adresses de tes alertes (une par ligne, autant que tu veux)", l_chat: 'Adresse du chat (ou juste ton nom de chaîne Twitch)',
+        s_deck: '7. Stream Deck (facultatif)', l_deck: 'Ton modèle de Stream Deck', deck_aucun: "Je n'en ai pas",
+        b_vers: '⬇ Créer mes overlays', b_don: 'C\'est gratuit. Tu veux m\'encourager? Fais un don', l_style: 'Style des touches', st_lisible: 'Bien lisible : une couleur par famille', st_theme: 'Couleurs du thème', st_neon: "Néon lumineux", st_glace: "Bouton glacé (3D)", st_arcade: "Bouton d'arcade", st_image: "Grosse image", st_sobre: "Sobre : noir, gros texte", st_pixel: "Rétro pixel", st_bd: "Bande dessinée", st_pastel: "Pastel doux",
+        n_style: "Bleu = caméra, orange = zoom, mauve = scène, vert = micro ouvert, rouge = micro coupé. JAUNE = ce qui est à l'écran en ce moment.",
+        s_apercu: 'Aperçu en direct',
+        demo: 'Ceci est la démo en ligne. Télécharge le pack gratuit pour créer ta collection OBS.', b_creer: 'Créer ma collection OBS', b_deck: 'Créer mon profil Stream Deck',
+        n_dossier: 'Garde ce dossier à la même place : OBS va chercher les écrans ici. Si tu le déplaces, clique de nouveau sur le bouton et importe la nouvelle collection.',
+        place: { gaming: 'TON JEU', cinema: 'TON FILM', irl: 'TA WEBCAM', musique: 'TA WEBCAM', podcast: 'CAM' },
+        invite: 'Invité',
+        etapes: ['Ouvre <b>OBS</b>.', 'Menu <b>Collection de scènes → Importer</b>.', 'Clique sur <b>…</b> et choisis le fichier <b>{f}</b> (dans tes Téléchargements), puis <b>Importer</b>.',
+                 'Menu <b>Collection de scènes</b> → choisis <b>{c}</b>.', 'Dans la scène <b>{p}</b>, double-clique sur <b>{cam}</b> et choisis ta caméra.'],
+        etape_film: 'Double-clique sur <b>{film}</b> et choisis la fenêtre de ton lecteur vidéo.',
+        etape_jeu: 'Joue en plein écran : la capture de jeu le trouve toute seule.',
+        etapes_deck: ['Dans l\'app <b>Stream Deck</b>, installe le plugin <b>OBS Studio</b> d\'Elgato (Marketplace), si ce n\'est pas déjà fait.',
+                      'Double-clique sur le fichier <b>{f}</b> (dans tes Téléchargements) : Stream Deck l\'ajoute à tes profils.',
+                      'Choisis le profil <b>{c}</b> sur ton Stream Deck. OBS doit être ouvert avec la collection <b>{o}</b>.'],
+        sources: { jeu: 'Mon jeu', film: 'Mon film', cam: 'Ma webcam', hab: 'Habillage', debut: 'Écran début', pause: 'Écran pause', fin: 'Écran fin',
+                   glitch: 'Effet glitch (touche)', grosse: 'Grosse cam (touche)', alertes: 'Mes alertes', chat: 'Mon chat', micro: 'Micro', bureau: 'Son du bureau',
+                   regie: 'Régie auto (ne pas supprimer)', scene_regie: 'Régie auto', nom: 'Nom', sujet: 'Carte sujet', scene_sujet: 'Sujet (carte)', scene_sons: 'Sons',
+                   sons: ['Son – Intro', 'Son – Applaudissements', 'Son – Rire', 'Son – Roulement de tambour'], chapitre: 'Moment fort',
+                   mosaique: 'Tous ensemble', cote: 'Plan de côté', cam_plus: 'Caméra', hab_large: 'Habillage – plan large', hab_plan: 'Habillage – bandeau' },
+        familles: { scene: 'SCÈNE', cam: 'CAMÉRA', zoom: 'ZOOM', micro: 'MICRO', volume: 'VOLUME', nom: 'NOM', son: 'SON', outil: 'OUTIL', effet: 'AFFICHER', auto: 'RÉGIE', direct: 'DIRECT', page: '',
+                    ecran: "À L'ÉCRAN", coupe: 'COUPÉ', marche: 'EN MARCHE', affiche: 'AFFICHÉ' },
+        touches: { live: 'EN ONDES', rec: 'ENREG.', pauserec: 'PAUSE ENR.', micro: 'MICRO', son: 'SON PC', cam: 'CAM', grosse: 'GROSSE CAM', glitch: 'GLITCH', chat: 'CHAT', alertes: 'ALERTES', auto: 'AUTO', sujet: 'SUJET', chap: 'CHAPITRE', clip: 'CLIP', memoire: 'MÉMOIRE', suiv: 'PAGE', prec: 'PAGE',
+                   j1: 'INTRO', j2: 'BRAVO', j3: 'RIRE', j4: 'TAMBOUR' },
+        etape_cams: 'Caméras en plus : double-clique sur chacune et choisis la bonne : <b>{l}</b>.',
+        etape_podcast: 'Pour chaque personne : double-clique sur sa caméra (<b>{cam} – nom</b>) et choisis la bonne ; dans le mixeur audio, roue dentée de <b>{mic} – nom</b> → Propriétés → choisis son micro. Active le serveur WebSocket d\'OBS (Outils). La régie part toute seule dans les scènes <b>{large}</b> et <b>Cam</b>.' },
+  en: { s_toi: '1. You', l_nom: 'Your streamer name', l_langue: 'Screen language', l_res: 'Your OBS resolution (Settings → Video → Base resolution; adjusts on its own since OBS 31)',
+        s_type: '2. Stream type', ty_gaming: 'Gaming', ty_gaming_d: 'Game + webcam', ty_cinema: 'Movie night', ty_cinema_d: 'Movie + small webcam',
+        ty_irl: 'IRL / Just Chatting', ty_irl_d: 'Full screen webcam', ty_musique: 'Music', ty_musique_d: 'Webcam + equalizer', ty_podcast: 'Podcast', ty_podcast_d: '2 to 4 people, auto director',
+        l_nb: 'Number of people', l_sujets: 'Episode topics (one per line) — TOPIC key: shows the next one', l_noms: 'Name of each person (in mic order)', titre_podcast: 'Episode title (optional)',
+        n_ws: 'Auto director: it puts the camera of whoever is talking on screen (one mic per person). In OBS: Tools → WebSocket Server Settings → check “Enable WebSocket server”. Copy the port and password shown in that window here.',
+        n_panneau: 'Live settings: sensitivity of each mic, speed, shot length. Open it while OBS is running with your collection. To have it inside OBS: copy the address, then Docks menu → Custom Browser Docks. The address contains your WebSocket password: do not share it.',
+        b_regie: '🎚️ Open the director settings', b_copie: 'Copy the address', copie_ok: 'Copied ✓',
+        l_port: 'Port', l_mdp: 'Server password', l_seuil: 'Mic sensitivity', se_haut: 'Sensitive (soft voices)', se_normal: 'Normal', se_bas: 'Less sensitive (noisy room)', l_tenue: 'Minimum shot length',
+        n_tele: 'TV director: on top of each person\'s camera, zooms and extra cameras (wide shot, side shot). The director switches angles by itself when someone talks for a while.',
+        l_plus: 'Extra cameras (on top of one per person)', b_cam: '➕ Add a camera', pl_large: 'Wide shot', pl_cote: 'Side / other',
+        n_cam: 'The first “Wide shot” camera becomes the Wide shot scene. Without a wide camera, that scene shows all webcams together. “Side”: the director uses it when someone talks for a while.',
+        l_zoom: 'Zoom on each person', oui: 'Yes', non: 'No', l_alterne: 'Switch angle after', al_0: 'Never',
+        s_theme: '3. Theme', th_neon: 'Neon synthwave', th_luxe: 'Gold & black luxury', g_cinema: 'Movie night', th_retro: 'Retro theater', th_noir: 'Film noir', th_drivein: '50s drive-in',
+        s_principal: '4. Main screen', l_cam: 'Webcam position', cam_bd: 'Bottom right', cam_bg: 'Bottom left', cam_hd: 'Top right', cam_hg: 'Top left',
+        titre_cinema: 'Movie title (empty = “Tonight\'s movie”)', titre_musique: 'Set or song name (empty = “Tonight\'s set”)',
+        l_msg: 'Scrolling text at the bottom (empty = default text)', l_mot: 'Glitch effect word (empty = default word)',
+        s_textes: '5. Screen texts', n_textes: 'Leave empty to keep the default text.', d_debut: '“Starting soon” screen', d_pause: '“Break” screen', d_fin: 'Ending screen',
+        l_t1: 'Title', l_t2: 'Subtitle', l_bas: 'Bottom line', l_min: 'Countdown (minutes)',
+        s_widgets: '6. Alerts and chat (optional)', n_widgets: 'Paste your alert box and chat URLs (Streamlabs, StreamElements, Twitch…).',
+        l_alertes: 'Alert URLs (one per line, as many as you want)', l_chat: 'Chat URL (or just your Twitch channel name)',
+        s_deck: '7. Stream Deck (optional)', l_deck: 'Your Stream Deck model', deck_aucun: "I don't have one",
+        b_vers: '⬇ Create my overlays', b_don: 'It\'s free. Want to support me? Make a donation', l_style: 'Key style', st_lisible: 'Easy to read: one color per family', st_theme: 'Theme colors', st_neon: "Glowing neon", st_glace: "Glossy button (3D)", st_arcade: "Arcade button", st_image: "Big picture", st_sobre: "Clean: black, big text", st_pixel: "Retro pixel", st_bd: "Comic book", st_pastel: "Soft pastel",
+        n_style: 'Blue = camera, orange = zoom, purple = scene, green = mic open, red = mic muted. YELLOW = what is on screen right now.',
+        s_apercu: 'Live preview',
+        demo: 'This is the online demo. Download the free pack to create your OBS collection.', b_creer: 'Create my OBS collection', b_deck: 'Create my Stream Deck profile',
+        n_dossier: 'Keep this folder where it is: OBS loads the screens from here. If you move it, click the button again and import the new collection.',
+        place: { gaming: 'YOUR GAME', cinema: 'YOUR MOVIE', irl: 'YOUR WEBCAM', musique: 'YOUR WEBCAM', podcast: 'CAM' },
+        invite: 'Guest',
+        etapes: ['Open <b>OBS</b>.', 'Menu <b>Scene Collection → Import</b>.', 'Click <b>…</b>, pick the file <b>{f}</b> (in your Downloads), then <b>Import</b>.',
+                 'Menu <b>Scene Collection</b> → choose <b>{c}</b>.', 'In the <b>{p}</b> scene, double-click <b>{cam}</b> and pick your camera.'],
+        etape_film: 'Double-click <b>{film}</b> and pick your video player window.',
+        etape_jeu: 'Play in full screen: the game capture finds it on its own.',
+        etapes_deck: ['In the <b>Stream Deck</b> app, install Elgato\'s <b>OBS Studio</b> plugin (Marketplace) if you don\'t have it yet.',
+                      'Double-click the file <b>{f}</b> (in your Downloads): Stream Deck adds it to your profiles.',
+                      'Pick the <b>{c}</b> profile on your Stream Deck. OBS must be open with the <b>{o}</b> collection.'],
+        sources: { jeu: 'My game', film: 'My movie', cam: 'My webcam', hab: 'Overlay', debut: 'Starting screen', pause: 'Break screen', fin: 'Ending screen',
+                   glitch: 'Glitch effect (hotkey)', grosse: 'Big cam (hotkey)', alertes: 'My alerts', chat: 'My chat', micro: 'Mic', bureau: 'Desktop audio',
+                   regie: 'Auto director (do not delete)', scene_regie: 'Auto director', nom: 'Name', sujet: 'Topic card', scene_sujet: 'Topic (card)', scene_sons: 'Sounds',
+                   sons: ['Sound – Intro', 'Sound – Applause', 'Sound – Laugh', 'Sound – Drum roll'], chapitre: 'Highlight',
+                   mosaique: 'Everyone', cote: 'Side shot', cam_plus: 'Camera', hab_large: 'Overlay – wide shot', hab_plan: 'Overlay – bar' },
+        familles: { scene: 'SCENE', cam: 'CAMERA', zoom: 'ZOOM', micro: 'MIC', volume: 'VOLUME', nom: 'NAME', son: 'SOUND', outil: 'TOOL', effet: 'SHOW', auto: 'DIRECTOR', direct: 'LIVE', page: '',
+                    ecran: 'ON SCREEN', coupe: 'MUTED', marche: 'RUNNING', affiche: 'SHOWN' },
+        touches: { live: 'ON AIR', rec: 'REC', pauserec: 'PAUSE REC', micro: 'MIC', son: 'PC AUDIO', cam: 'CAM', grosse: 'BIG CAM', glitch: 'GLITCH', chat: 'CHAT', alertes: 'ALERTS', auto: 'AUTO', sujet: 'TOPIC', chap: 'CHAPTER', clip: 'CLIP', memoire: 'REPLAY', suiv: 'PAGE', prec: 'PAGE',
+                   j1: 'INTRO', j2: 'APPLAUSE', j3: 'LAUGH', j4: 'DRUMS' },
+        etape_cams: 'Extra cameras: double-click each one and pick the right device: <b>{l}</b>.',
+        etape_podcast: 'For each person: double-click their camera (<b>{cam} – name</b>) and pick the right one; in the audio mixer, gear of <b>{mic} – name</b> → Properties → pick their mic. Enable the OBS WebSocket server (Tools). The director runs on its own in the <b>{large}</b> and <b>Cam</b> scenes.' },
+};
+let UI = (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en';
+let THEME = 'neon', TY = 'gaming';
+let CAMERAS = [{ nom: '', genre: 'large' }];   // podcast : caméras en plus (genre : large | cote)
+const MAX_CAMERAS = 8;
+const $ = id => document.getElementById(id);
+const DON = 'https://ko-fi.com/christisback';   // lien de don (PayPal, Ko-fi…) ; vide = aucun bouton
+if (DON) { $('don').classList.remove('cache'); $('don').querySelector('a').href = DON; }
+const LOCAL = location.protocol === 'file:';
+const DOSSIER = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+const ECRAN = DOSSIER + 'overlays/ecran.html';
+
+function traduire() {
+  const T = I18N[UI];
+  document.documentElement.lang = UI;
+  document.querySelectorAll('[data-i]').forEach(e => { if (T[e.dataset.i]) e.textContent = T[e.dataset.i]; });
+  document.querySelectorAll('header .langues button').forEach(b => b.classList.toggle('actif', b.dataset.lg === UI));
+  $('n').placeholder = UI === 'fr' ? 'Ex. : Christ is back' : 'e.g. Christ is back';
+  champsDuType();
+  listeCameras();
+  construireApercus();
+}
+function champsDuType() {
+  $('bloc_cam').style.display = TY === 'gaming' ? '' : 'none';
+  const avecTitre = TYPES[TY].panneau || TY === 'podcast';
+  $('bloc_titre').style.display = avecTitre ? '' : 'none';
+  if (avecTitre) $('l_titre').textContent = I18N[UI]['titre_' + TY];
+  $('bloc_podcast').style.display = TY === 'podcast' ? '' : 'none';
+  const nb = +$('nb').value;
+  [1, 2, 3, 4].forEach(i => { const c = $('p' + i); c.style.display = i <= nb ? '' : 'none'; c.placeholder = I18N[UI].invite + ' ' + i; });
+}
+document.querySelectorAll('header .langues button').forEach(b => b.onclick = () => { UI = b.dataset.lg; $('lg').value = UI; traduire(); });
+document.querySelectorAll('.theme').forEach(t => t.onclick = () => {
+  THEME = t.dataset.t; document.querySelectorAll('.theme').forEach(x => x.classList.toggle('actif', x === t)); majApercus(); majTouches();
+});
+document.querySelectorAll('.type').forEach(t => t.onclick = () => {
+  TY = t.dataset.ty; document.querySelectorAll('.type').forEach(x => x.classList.toggle('actif', x === t)); champsDuType(); construireApercus(); majTouches();
+});
+
+function listeCameras() {
+  const T = I18N[UI], defauts = camerasDe({ ...reglages(), cameras: CAMERAS.map(c => ({ genre: c.genre, nom: '' })) });
+  $('cameras').innerHTML = '';
+  CAMERAS.forEach((c, i) => {
+    const l = document.createElement('div'); l.className = 'cam-plus';
+    l.innerHTML = `<input maxlength="24"><select><option value="large">${T.pl_large}</option><option value="cote">${T.pl_cote}</option></select><button type="button">✕</button>`;
+    const [nom, genre, retire] = l.children;
+    nom.value = c.nom; nom.placeholder = defauts[i].nom; genre.value = c.genre;
+    nom.oninput = () => { c.nom = nom.value.trim().replace(/[|]/g, ''); majTouches(); };
+    genre.onchange = () => { c.genre = genre.value; listeCameras(); construireApercus(); majTouches(); };
+    retire.onclick = () => { CAMERAS.splice(i, 1); listeCameras(); construireApercus(); majTouches(); };
+    $('cameras').appendChild(l);
+  });
+  $('ajout_cam').disabled = CAMERAS.length >= MAX_CAMERAS;
+}
+$('ajout_cam').onclick = () => {
+  if (CAMERAS.length >= MAX_CAMERAS) return;
+  CAMERAS.push({ nom: '', genre: CAMERAS.some(c => c.genre === 'large') ? 'cote' : 'large' });
+  listeCameras(); construireApercus(); majTouches();
+};
+
+function reglages() {
+  return { n: $('n').value.trim() || (UI === 'fr' ? 'STREAMER' : 'STREAMER'), t: THEME, ty: TY, lg: $('lg').value, cam: $('cam').value,
+           titre: $('titre').value.trim(), msg: $('msg').value.trim(), mot: $('mot').value.trim(),
+           min: $('min').value || '5', d_t1: $('d_t1').value.trim(), d_t2: $('d_t2').value.trim(), d_bas: $('d_bas').value.trim(),
+           p_t1: $('p_t1').value.trim(), p_t2: $('p_t2').value.trim(), f_t1: $('f_t1').value.trim(), f_t2: $('f_t2').value.trim(), f_bas: $('f_bas').value.trim(),
+           alertes: [...new Set($('alertes').value.split(/\s+/).filter(Boolean).map(a => /^\w+:\/\//.test(a) ? a : 'https://' + a))], chat: $('chat').value.trim(), deck: $('deck').value,
+           noms: [1, 2, 3, 4].slice(0, +$('nb').value).map(i => $('p' + i).value.trim().replace(/[|]/g, '') || I18N[$('lg').value].invite + ' ' + i),
+           sujets: $('sujets').value.split('\n').map(x => x.trim().replace(/[|]/g, '')).filter(Boolean),
+           port: $('port').value.trim() || '4455', mdp: $('mdp').value, seuil: $('seuil').value, tenue: $('tenue').value,
+           cameras: CAMERAS.map(c => ({ ...c })), zoom: $('zoom').value === '1', alterne: $('alterne').value };
+}
+function adresse(e, r, p) {
+  const q = new URLSearchParams({ e, ty: r.ty, t: r.t, n: r.n, lg: r.lg });
+  const ajoute = (k, v) => { if (v) q.set(k, v); };
+  if (e === 'principal' || e === 'cam' || e === 'large') { if (r.ty === 'gaming') q.set('cam', r.cam); ajoute('msg', r.msg); if (TYPES[r.ty].panneau || r.ty === 'podcast') ajoute('titre', r.titre); }
+  if (r.ty === 'podcast') q.set('noms', r.noms.join('|'));
+  if (e === 'principal' && zoneChat(r.ty, r.cam).visible) q.set('chat', '1');
+  if (e === 'cam') q.set('p', p || 1);
+  if (e === 'debut') { ajoute('t1', r.d_t1); ajoute('t2', r.d_t2); ajoute('bas', r.d_bas); q.set('min', r.min); }
+  if (e === 'pause') { ajoute('t1', r.p_t1); ajoute('t2', r.p_t2); }
+  if (e === 'fin') { ajoute('t1', r.f_t1); ajoute('t2', r.f_t2); ajoute('bas', r.f_bas); }
+  if (e === 'glitch') ajoute('mot', r.mot);
+  return ECRAN + '?' + q.toString();
+}
+/* La source « Mon chat » : l'adresse collée par le client, sinon une page qui explique où la coller */
+// Juste un nom de chaîne (sans http) = chat Twitch de cette chaîne
+const adresseChat = r => !r.chat ? DOSSIER + 'overlays/chat_vide.html?lg=' + r.lg
+  : /^https?:\/\//i.test(r.chat) ? r.chat : 'https://www.twitch.tv/popout/' + encodeURIComponent(r.chat.replace(/^@/, '').trim()) + '/chat?darkpopout';
+/* Carte « SUJET » du podcast */
+function adresseSujet(r) {
+  const S = I18N[r.lg].sources, q = new URLSearchParams({ e: 'sujet', ty: r.ty, t: r.t, n: r.n, lg: r.lg, port: r.port, sc: S.scene_sujet, src: S.sujet });
+  if (r.sujets.length) q.set('sujets', r.sujets.join('|'));
+  if (r.mdp) q.set('mdp', r.mdp);
+  return ECRAN + '?' + q.toString();
+}
+const dansCadre = ([x, y, w, h]) => [x + 14, y + 14, w - 28, h - 28];
+
+/* Régie télé : caméras en plus (k = 0 plan large, 1 de côté, 2 plan large 2) et zooms */
+const sceneZoom = nom => 'Zoom – ' + nom;
+/* Caméras en plus : la 1re « large » est la scène « Plan large » (principal) ; chaque autre a sa scène. Noms toujours uniques dans OBS. */
+function camerasDe(r) {
+  const S = I18N[r.lg].sources, NS = TYPES.podcast[r.lg].scenes;
+  const pris = new Set([...NS, ...Object.values(S).flat(), ...r.noms.flatMap(n => [sceneCam(r.lg, n), sceneZoom(n)])]);
+  let larges = 0, cotes = 0;
+  return r.cameras.map((c, i) => {
+    const cote = c.genre === 'cote', rang = cote ? ++cotes : ++larges, principal = !cote && rang === 1;
+    const base = c.nom || (cote ? S.cote : NS[1]) + (rang > 1 ? ' ' + rang : '');
+    let nom = base;
+    if (!(principal && nom === NS[1]) && !(cote && nom === S.cote && !pris.has('=' + nom))) for (let k = 2; pris.has(nom); k++) nom = base + ' ' + k;
+    pris.add(nom); pris.add('=' + nom);
+    return { k: i, nom, scene: principal ? NS[1] : nom, cam: S.cam_plus + ' – ' + nom, cote, principal };
+  });
+}
+const anglesDe = r => camerasDe(r).filter(a => !a.principal);
+const cameraLarge = r => camerasDe(r).find(a => a.principal);
+/* Adresse de la régie automatique (podcast) */
+function adresseRegie(r) {
+  const S = I18N[r.lg].sources, NS = TYPES.podcast[r.lg].scenes;
+  const q = new URLSearchParams({ lg: r.lg, port: r.port, micros: r.noms.map(n => S.micro + ' – ' + n).join('|'),
+    cams: r.noms.map(n => sceneCam(r.lg, n)).join('|'), large: NS[1], rs: S.scene_regie, ri: S.regie, seuil: r.seuil, tenue: r.tenue });
+  const A = anglesDe(r);
+  if (r.zoom) q.set('zooms', r.noms.map(sceneZoom).join('|'));
+  if (A.some(a => a.cote)) q.set('angles', A.filter(a => a.cote).map(a => a.scene).join('|'));
+  if (A.some(a => !a.cote)) q.set('larges', A.filter(a => !a.cote).map(a => a.scene).join('|'));
+  if (A.length || r.zoom) q.set('alterne', r.alterne);
+  q.set('ss', S.scene_sons); q.set('sons', S.sons.join('|'));
+  if (r.mdp) q.set('mdp', r.mdp);
+  return DOSSIER + 'overlays/regie.html?' + q.toString();
+}
+
+$('ouvre_regie').onclick = () => window.open(adresseRegie(reglages()) + '&panneau=1', '_blank');
+$('copie_regie').onclick = async () => {
+  await navigator.clipboard.writeText(adresseRegie(reglages()) + '&panneau=1');
+  $('copie_regie').textContent = I18N[UI].copie_ok; setTimeout(() => $('copie_regie').textContent = I18N[UI].b_copie, 2000);
+};
+
+/* ---------- Aperçus ---------- */
+const LISTE = ['debut', 'principal', 'pause', 'fin'];
+function zoneContenu(ty, cam) {   // zone grise « ton jeu / ton film / ta webcam » sous l'habillage
+  if (ty === 'gaming') return [0, 0, 2560, 1440];
+  if (ty === 'cinema') return TYPES.cinema.film;
+  return rectCam(ty, cam);
+}
+function construireApercus() {
+  const T = I18N[UI], r = reglages(), NS = TYPES[TY][r.lg].scenes;
+  const large = TY === 'podcast' && cameraLarge(r);
+  const liste = TY === 'podcast' ? ['debut', ...(large ? ['large'] : []), 'principal', 'cam', 'fin'] : LISTE;
+  const noms = TY === 'podcast' ? [NS[0], ...(large ? [NS[1], I18N[r.lg].sources.mosaique] : [NS[1]]), sceneCam(r.lg, r.noms[0]), NS[3]] : NS;
+  const zone = ([x, y, w, h], texte) => `<div class="jeu" style="left:${x / 25.6}%; top:${y / 14.4}%; width:${w / 25.6}%; height:${h / 14.4}%">${texte}</div>`;
+  $('apercus').innerHTML = liste.map((e, i) => {
+    let fond = '';
+    if (e === 'principal') fond = TY === 'podcast' ? grillePodcast(r.noms.length, !!r.titre).map((g, k) => zone(g, T.place.podcast + ' ' + (k + 1)).replace('class="jeu"', 'class="jeu" data-petit')).join('') : zone(zoneContenu(TY, r.cam), T.place[TY]);
+    if (e === 'large') fond = zone([0, 0, 2560, 1440], NS[1].toUpperCase());
+    if (e === 'cam') fond = zone([0, 0, 2560, 1440], T.place.podcast + ' 1');
+    return `<div class="apercu">${fond}<iframe data-e="${e}"></iframe><div class="nom-ecran">${noms[i]}</div></div>`;
+  }).join('');
+  majApercus(true);
+  echelle();
+}
+let minuterie;
+function majApercus(tout) {
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => { const r = reglages(); document.querySelectorAll('#apercus iframe').forEach(f => { const a = adresse(f.dataset.e, r); if (f.src !== a) f.src = a; }); }, tout ? 0 : 350);
+}
+function echelle() { document.querySelectorAll('.apercu').forEach(a => a.querySelector('iframe').style.transform = `scale(${a.clientWidth / 2560})`); }
+addEventListener('resize', echelle);
+$('alertes').addEventListener('input', () => majTouches());
+document.querySelectorAll('input, select').forEach(e => e.addEventListener('input', () => {
+  if (['mdp', 'port', 'seuil', 'tenue', 'alterne'].includes(e.id)) return;
+  if (e.id === 'zoom') { majTouches(); return; }
+  if (e.id === 'nb') champsDuType();
+  if (e.id === 'lg') listeCameras();
+  if (['lg', 'nb', 'titre'].includes(e.id) || /^p\d$/.test(e.id)) construireApercus(); else majApercus();
+  majTouches();
+}));
+
+/* ---------- Collection OBS ---------- */
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+const MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+
+function source(nom, id, settings, mixers) {
+  return { name: nom, uuid: uuid(), id, versioned_id: id, settings, mixers: mixers ?? 255, sync: 0, flags: 0, volume: 1.0, balance: 0.5,
+           enabled: true, muted: false, 'push-to-mute': false, 'push-to-mute-delay': 0, 'push-to-talk': false, 'push-to-talk-delay': 0,
+           hotkeys: {}, deinterlace_mode: 0, deinterlace_field_order: 0, monitoring_type: 0, private_settings: {} };
+}
+/* Un micro déjà réglé : bruit, silence, volume, limiteur (l'ordre compte). Le client peut tout changer dans OBS → Filtres. */
+function micro(nom, appareil, lg) {
+  const s = source(nom, MAC ? 'coreaudio_input_capture' : 'wasapi_input_capture', { device_id: appareil });
+  const N = lg === 'fr' ? ['Suppression de bruit', 'Coupe le micro au silence', 'Égalise le volume', 'Limiteur']
+                        : ['Noise suppression', 'Mute when silent', 'Even out volume', 'Limiter'];
+  s.filters = [
+    ['noise_suppress_filter', { method: 'rnnoise' }, 'noise_suppress_filter_v2'],
+    ['noise_gate_filter', { open_threshold: -38, close_threshold: -44, attack_time: 10, hold_time: 300, release_time: 200 }],
+    ['compressor_filter', { ratio: 3, threshold: -20, attack_time: 5, release_time: 100, output_gain: 4, sidechain_source: 'none' }],
+    ['limiter_filter', { threshold: -3, release_time: 60 }]
+  ].map(([id, reglages, version], i) => ({ ...source((i + 1) + '. ' + N[i], id, reglages), versioned_id: version || id }));
+  return s;
+}
+function page(nom, url, w, h, redemarre, ferme) {
+  return source(nom, 'browser_source', { url, is_local_file: false, width: w || 2560, height: h || 1440, fps_custom: false, reroute_audio: false,
+    restart_when_active: !!redemarre, shutdown: !!ferme, css: 'body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }' });
+}
+/* Une adresse d'alertes : une seule source. Plusieurs : une scène « Mes alertes » qui les contient toutes (la touche ALERTES agit sur l'ensemble). */
+function creeAlertes(r, S, ajoute) {
+  if (!r.alertes.length) return { alertes: null, pages: [] };
+  if (r.alertes.length === 1) return { alertes: ajoute(page(S.alertes, r.alertes[0], 1920, 1080)), pages: [] };
+  const site = a => { try { return new URL(a).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  return { alertes: source(S.alertes, 'scene', {}, 0), pages: r.alertes.map((a, i) => ajoute(page(S.alertes + ' ' + (i + 1) + ' – ' + site(a), a, 1920, 1080))) };
+}
+const finAlertes = (alertes, pages, item, scenes, sources) => { if (!pages.length) return;
+  alertes.settings = { custom_size: false, id_counter: pages.length, items: pages.map(p => item(p, [0, 0, 2560, 1440])) }; scenes.push(alertes); sources.push(alertes); };
+const nomCollection = r => 'Overlay Studio - ' + r.n;
+
+/* Renvoie { coll, ids } : ids = numéros des éléments de la scène principale (pour le Stream Deck) */
+function collection() {
+  const r = reglages(), T = I18N[r.lg], S = T.sources, D = TYPES[r.ty], NS = D[r.lg].scenes;
+  if (r.ty === 'podcast') return collectionPodcast(r);
+  const [W, H] = $('res').value.split('x').map(Number), f = W / 2560;
+  const sources = [];
+  const ajoute = s => (sources.push(s), s);
+  let jeu = null, film = null;
+  if (r.ty === 'gaming') jeu = ajoute(MAC ? source(S.jeu, 'screen_capture', { type: 0, show_cursor: false }) : source(S.jeu, 'game_capture', { capture_mode: 'any_fullscreen', capture_cursor: false }));
+  if (r.ty === 'cinema') film = ajoute(MAC ? source(S.film, 'screen_capture', { type: 1, show_cursor: false }) : source(S.film, 'window_capture', { method: 0, cursor: false, compatibility: false }));
+  const cam = ajoute(MAC ? source(S.cam, 'macos-avcapture', {}) : source(S.cam, 'dshow_input', {}));
+  const hab = ajoute(page(S.hab, adresse('principal', r)));
+  const debut = ajoute(page(S.debut, adresse('debut', r), 0, 0, true));
+  const pause = ajoute(page(S.pause, adresse('pause', r), 0, 0, true));
+  const fin = ajoute(page(S.fin, adresse('fin', r)));
+  const glitch = ajoute(page(S.glitch, adresse('glitch', r), 0, 0, true, true));
+  const { alertes, pages: pagesAlertes } = creeAlertes(r, S, ajoute);
+  const chat = ajoute(page(S.chat, adresseChat(r), 500, 800));
+
+  let compteur;
+  const item = (s, [x, y, w, h], opt = {}) => ({
+    name: s.name, source_uuid: s.uuid, visible: !opt.cache, locked: false, rot: 0.0,
+    pos: { x: x * f, y: y * f }, scale: { x: 1.0, y: 1.0 }, align: 5,
+    bounds_type: opt.remplir ? 3 : 2, bounds_align: 0, bounds_crop: !!opt.remplir, bounds: { x: w * f, y: h * f },
+    // OBS 31+ : coordonnées relatives (centre de l'écran = 0, demi-hauteur = 1) → bonnes peu importe la résolution
+    pos_rel: { x: (x - 1280) / 720, y: (y - 720) / 720 }, scale_rel: { x: 1.0, y: 1.0 }, bounds_rel: { x: w / 720, y: h / 720 },
+    crop_left: 0, crop_top: 0, crop_right: 0, crop_bottom: 0, id: ++compteur, scale_filter: 'disable',
+    blend_method: 'default', blend_type: 'normal', show_transition: { duration: 0 }, hide_transition: { duration: 0 }, private_settings: {} });
+  const PLEIN = [0, 0, 2560, 1440];
+  const scenes = [];
+  const scene = (nom, items) => { const s = source(nom, 'scene', { custom_size: false, id_counter: items.length, items }, 0); scenes.push(s); sources.push(s); return items; };
+
+  compteur = 0; scene(NS[0], [item(debut, PLEIN), item(glitch, PLEIN, { cache: true })]);
+
+  // Scène principale : contenu, cam, habillage, grosse cam (cachée), chat, alertes, glitch (caché)
+  compteur = 0;
+  const ids = {};
+  const P = [];
+  const garde = (cle, it) => { ids[cle] = it.id; P.push(it); return it; };
+  if (jeu) P.push(item(jeu, PLEIN));
+  if (film) P.push(item(film, D.film));
+  garde('cam', item(cam, rectCam(r.ty, r.cam), { remplir: true }));
+  P.push(item(hab, PLEIN));
+  if (D.grosse) garde('grosse', item(cam, D.grosse, { remplir: true, cache: true }));
+  { const z = zoneChat(r.ty, r.cam);   // cinéma / musique : le chat cache le panneau, on l'affiche avec la touche CHAT
+    garde('chat', item(chat, z.visible ? dansCadre(z.r) : z.r, { cache: !z.visible })); }
+  if (alertes) garde('alertes', item(alertes, PLEIN));
+  garde('glitch', item(glitch, PLEIN, { cache: true }));
+  scene(NS[1], P);
+
+  compteur = 0; scene(NS[2], [item(pause, PLEIN), item(cam, CAM_PAUSE, { remplir: true }), ...(alertes ? [item(alertes, PLEIN)] : []), item(glitch, PLEIN, { cache: true })]);
+  compteur = 0; scene(NS[3], [item(fin, PLEIN), ...(alertes ? [item(alertes, PLEIN)] : []), item(glitch, PLEIN, { cache: true })]);
+  compteur = 0; finAlertes(alertes, pagesAlertes, item, scenes, sources);
+
+  const coll = { name: nomCollection(r), current_scene: NS[0], current_program_scene: NS[0],
+    scene_order: scenes.map(s => ({ name: s.name })), sources, groups: [], transitions: [], current_transition: 'Fade',
+    transition_duration: 300, quick_transitions: [], saved_projectors: [], preview_locked: false, scaling_enabled: false,
+    resolution: { x: W, y: H }, version: 2, modules: {} };
+  if (!MAC) {
+    coll.DesktopAudioDevice1 = source(S.bureau, 'wasapi_output_capture', { device_id: 'default' });
+  }
+  coll.AuxAudioDevice1 = micro(S.micro, 'default', r.lg);
+  return { coll, ids, noms: { cam: cam.name, grosse: cam.name, chat: chat && chat.name, alertes: alertes && alertes.name, glitch: glitch.name } };
+}
+
+/* Podcast : une webcam et un micro par personne, une scène par personne, un plan large et la régie automatique */
+function collectionPodcast(r) {
+  const T = I18N[r.lg], S = T.sources, NS = TYPES.podcast[r.lg].scenes;
+  const [W, H] = $('res').value.split('x').map(Number), f = W / 2560;
+  const sources = [], ajoute = s => (sources.push(s), s);
+  const cams = r.noms.map(n => ajoute(MAC ? source(S.cam + ' – ' + n, 'macos-avcapture', {}) : source(S.cam + ' – ' + n, 'dshow_input', {})));
+  const hab = ajoute(page(S.hab, adresse('principal', r)));
+  const habCam = r.noms.map((n, i) => ajoute(page(S.hab + ' – ' + n, adresse('cam', r, i + 1) + '&part=bandeau')));
+  const nomCam = r.noms.map((n, i) => ajoute(page(S.nom + ' – ' + n, adresse('cam', r, i + 1) + '&part=nom')));
+  const debut = ajoute(page(S.debut, adresse('debut', r), 0, 0, true));
+  const pause = ajoute(page(S.pause, adresse('pause', r), 0, 0, true));
+  const fin = ajoute(page(S.fin, adresse('fin', r)));
+  const glitch = ajoute(page(S.glitch, adresse('glitch', r), 0, 0, true, true));
+  const regie = ajoute(page(S.regie, adresseRegie(r), 900, 1100, false, false));   // tourne en arrière-plan, même cachée de l'écran
+  const carte = ajoute(page(S.sujet, adresseSujet(r), 0, 0, false, false));       // reste chargée : elle compte les sujets
+  // Sons : sources média vides (le client choisit ses fichiers), entendues aussi dans ses écouteurs
+  const sons = S.sons.map(n => { const s = ajoute(source(n, 'ffmpeg_source', { is_local_file: true, local_file: '', looping: false,
+    restart_on_activate: true, close_when_inactive: false,   // cachées au repos : voir « Sons » dans regie.html
+    clear_on_media_end: true })); s.monitoring_type = 2; return s; });
+  const { alertes, pages: pagesAlertes } = creeAlertes(r, S, ajoute);
+  const chat = ajoute(page(S.chat, adresseChat(r), 500, 800));
+  const A = anglesDe(r);
+  const camsPlus = A.map(a => ajoute(MAC ? source(a.cam, 'macos-avcapture', {}) : source(a.cam, 'dshow_input', {})));
+  const large = cameraLarge(r), camLarge = large && ajoute(MAC ? source(large.cam, 'macos-avcapture', {}) : source(large.cam, 'dshow_input', {}));
+  const habLarge = large && ajoute(page(S.hab_large, adresse('large', r)));
+  const habPlan = A.length ? ajoute(page(S.hab_plan, adresse('cam', r, 1) + '&part=bandeau')) : null;
+  let compteur;
+  const item = (s, [x, y, w, h], opt = {}) => ({
+    name: s.name, source_uuid: s.uuid, visible: !opt.cache, locked: false, rot: 0.0,
+    pos: { x: x * f, y: y * f }, scale: { x: 1.0, y: 1.0 }, align: 5,
+    bounds_type: opt.remplir ? 3 : 2, bounds_align: 0, bounds_crop: !!opt.remplir, bounds: { x: w * f, y: h * f },
+    pos_rel: { x: (x - 1280) / 720, y: (y - 720) / 720 }, scale_rel: { x: 1.0, y: 1.0 }, bounds_rel: { x: w / 720, y: h / 720 },
+    crop_left: 0, crop_top: 0, crop_right: 0, crop_bottom: 0, id: ++compteur, scale_filter: 'disable',
+    blend_method: 'default', blend_type: 'normal', show_transition: { duration: 0 }, hide_transition: { duration: 0 }, private_settings: {} });
+  const PLEIN = [0, 0, 2560, 1440], scenes = [];
+  const scene = (nom, items) => { const s = source(nom, 'scene', { custom_size: false, id_counter: items.length, items }, 0); scenes.push(s); sources.push(s); return items; };
+  // Scènes imbriquées (une seule touche les contrôle partout) : la carte sujet et les sons
+  const sceneSujet = source(S.scene_sujet, 'scene', {}, 0), sceneSons = source(S.scene_sons, 'scene', {}, 0);
+  const ids = {}, ou = {};
+  const commun = () => [item(sceneSons, PLEIN), ...(alertes ? [item(alertes, PLEIN)] : []), item(glitch, PLEIN, { cache: true })];
+  compteur = 0; scene(NS[0], [item(debut, PLEIN), ...commun()]);
+  compteur = 0;
+  const mosaique = () => grillePodcast(r.noms.length, !!r.titre).map((g, i) => item(cams[i], g, { remplir: true }));
+  const L = [...(large ? [item(camLarge, PLEIN, { remplir: true }), item(habLarge, PLEIN)] : [...mosaique(), item(hab, PLEIN)]), item(sceneSujet, PLEIN)];
+  { const c = item(chat, zoneChat('podcast').r, { cache: true }); ids.chat = c.id; L.push(c); }
+  const ex = commun(); ex.forEach(it => { if (alertes && it.name === alertes.name) ids.alertes = it.id; if (it.name === glitch.name) ids.glitch = it.id; });
+  scene(NS[1], [...L, ...ex]);
+  if (large) { compteur = 0; scene(S.mosaique, [...mosaique(), item(hab, PLEIN), item(sceneSujet, PLEIN), ...commun()]); }
+  r.noms.forEach((n, i) => {
+    compteur = 0;
+    const it = [item(cams[i], PLEIN, { remplir: true }), item(habCam[i], PLEIN), item(nomCam[i], PLEIN), item(sceneSujet, PLEIN), ...commun()];
+    ids['n' + (i + 1)] = it[2].id; ou['n' + (i + 1)] = sceneCam(r.lg, n);
+    scene(sceneCam(r.lg, n), it);
+  });
+  // Zoom : la même webcam, 1,5 fois plus grosse, un peu vers le haut (le visage), coupée par le bord de l'écran
+  if (r.zoom) r.noms.forEach((n, i) => {
+    compteur = 0;
+    scene(sceneZoom(n), [item(cams[i], [-640, -260, 3840, 2160], { remplir: true }), item(habCam[i], PLEIN), item(nomCam[i], PLEIN), item(sceneSujet, PLEIN), ...commun()]);
+  });
+  A.forEach((a, k) => { compteur = 0; scene(a.scene, [item(camsPlus[k], PLEIN, { remplir: true }), item(habPlan, PLEIN), item(sceneSujet, PLEIN), ...commun()]); });
+  compteur = 0; scene(NS[2], [item(pause, PLEIN), ...commun()]);
+  compteur = 0; scene(NS[3], [item(fin, PLEIN), ...commun()]);
+  compteur = 0; const ir = item(regie, [0, 0, 900, 1100]); scene(S.scene_regie, [ir]); ids.auto = ir.id; ou.auto = S.scene_regie;
+  compteur = 0; const ic = item(carte, PLEIN, { cache: true });
+  sceneSujet.settings = { custom_size: false, id_counter: 1, items: [ic] }; scenes.push(sceneSujet); sources.push(sceneSujet);
+  ids.sujet = ic.id; ou.sujet = S.scene_sujet;
+  compteur = 0; finAlertes(alertes, pagesAlertes, item, scenes, sources);
+  compteur = 0; const is = sons.map(s => item(s, PLEIN, { cache: true }));
+  sceneSons.settings = { custom_size: false, id_counter: is.length, items: is }; scenes.push(sceneSons); sources.push(sceneSons);
+
+  const coll = { name: nomCollection(r), current_scene: NS[0], current_program_scene: NS[0],
+    scene_order: scenes.map(s => ({ name: s.name })), sources, groups: [], transitions: [], current_transition: 'Fade',
+    transition_duration: 300, quick_transitions: [], saved_projectors: [], preview_locked: false, scaling_enabled: false,
+    resolution: { x: W, y: H }, version: 2, modules: {} };
+  // Un micro par personne (micros globaux d'OBS : toujours actifs, leurs niveaux servent à la régie). Le 1er prend le micro par défaut.
+  const micros = r.noms.map(n => S.micro + ' – ' + n);
+  micros.forEach((m, i) => { coll['AuxAudioDevice' + (i + 1)] = micro(m, i ? '' : 'default', r.lg); });
+  if (!MAC) coll.DesktopAudioDevice1 = source(S.bureau, 'wasapi_output_capture', { device_id: 'default' });
+  const noms = { chat: chat.name, alertes: alertes && alertes.name, glitch: glitch.name, auto: regie.name, sujet: carte.name };
+  nomCam.forEach((s, i) => noms['n' + (i + 1)] = s.name);
+  return { coll, ids, ou, micros, sons: sons.map(s => s.name), noms };
+}
+
+function nomFichier(nom, ext) { return nom.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + ext; }
+function telecharger(octets, fichier, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([octets], { type }));
+  a.download = fichier; document.body.appendChild(a); a.click(); a.remove();
+}
+
+$('creer').onclick = () => {
+  const { coll } = collection(), r = reglages(), T = I18N[UI], S = I18N[r.lg].sources;
+  const fichier = nomFichier(coll.name, '.json');
+  telecharger(JSON.stringify(coll, null, 2), fichier, 'application/json');
+  const etapes = T.etapes.map(e => e.replace('{f}', fichier).replace('{c}', coll.name).replace('{p}', TYPES[TY][r.lg].scenes[1]).replace('{cam}', S.cam));
+  if (TY === 'podcast') { etapes.pop(); etapes.push(T.etape_podcast.replace('{cam}', S.cam).replace('{mic}', S.micro).replace('{large}', TYPES.podcast[r.lg].scenes[1])); }
+  if (TY === 'podcast' && r.cameras.length) etapes.push(T.etape_cams.replace('{l}', camerasDe(r).map(a => a.cam.replace(/</g, '&lt;')).join(', ')));
+  if (TY === 'cinema') etapes.push(T.etape_film.replace('{film}', S.film));
+  if (TY === 'gaming') etapes.push(T.etape_jeu);
+  $('etapes').innerHTML = etapes.map(e => '<li>' + e + '</li>').join('');
+};
+
+/* ---------- Stream Deck ---------- */
+const MODELES = {   // codes de modèle d'Elgato (relevés dans leurs profils par défaut)
+  mini:  { code: '20GAI9901', col: 3, lig: 2 },
+  moyen: { code: '20GAA9902', col: 5, lig: 3 },
+  xl:    { code: '20GAT9902', col: 8, lig: 4 },
+};
+const OBS_PLUGIN = { Name: 'OBS Studio', UUID: 'com.elgato.obsstudio', Version: '3.0.3.31' };
+
+/* Liste des touches selon le modèle : [clé, colonne, ligne] */
+/* Place des touches selon le modèle : [clé, colonne, ligne, page] (page 0 par défaut).
+   Podcast : 2 pages ou plus, avec des touches « page suivante / précédente ». */
+function paginer(liste, col, lig) {
+  const places = col * lig, sortie = [];
+  let i = 0, p = 0;
+  while (i < liste.length) {
+    const reste = liste.length - i, libres0 = places - (p > 0 ? 1 : 0), suite = reste > libres0;
+    const speciales = {};
+    if (suite) speciales[places - 1] = 'suiv';
+    if (p > 0) speciales[suite ? places - 2 : places - 1] = 'prec';
+    for (let k = 0; k < places; k++) {
+      const x = k % col, y = Math.floor(k / col);
+      if (speciales[k]) sortie.push([speciales[k], x, y, p]);
+      else if (i < liste.length) sortie.push([liste[i++], x, y, p]);
+    }
+    p++;
+  }
+  return sortie;
+}
+function plan(modele, ids, r) {
+  const s = ['s0', 's1', 's2', 's3'];
+  if (r && r.ty === 'podcast') {   // c = caméra, m = muet, n = nom, vp / vm = volume +/−, j = sons, auto = régie
+    const N = r.noms.length, serie = l => r.noms.map((_, i) => l + (i + 1));
+    const c = serie('c'), mi = serie('m'), n = serie('n'), vp = serie('vp'), vm = serie('vm'), j = ['j1', 'j2', 'j3', 'j4'];
+    const opt = ['glitch', 'chat', 'alertes'].filter(k => ids[k]);
+    const z = r.zoom ? serie('z') : [], w = [...anglesDe(r).map(a => 'w' + (a.k + 1)), ...(cameraLarge(r) ? ['w0'] : [])];
+    if (modele !== 'xl') {
+      const ordre = [s[1], ...c, 'auto', 'live', s[0], s[2], s[3], ...z, ...w, ...mi, 'rec', 'sujet', 'chap', 'clip', 'memoire', 'son', ...j, ...n, ...vp, ...vm, ...opt, 'pauserec'];
+      const m = MODELES[modele];
+      return paginer(ordre, m.col, m.lig);
+    }
+    // XL, page 1 : colonnes 1 à 4 = une personne (caméra, micro, zoom) ; colonnes 5 à 7 = autres caméras ; rangée du bas = scènes et direct
+    const l = [['auto', 7, 0, 0], ['sujet', 7, 1, 0], ['son', 7, 2, 0], [s[0], 0, 3, 0], [s[2], 1, 3, 0], [s[3], 2, 3, 0], ['clip', 4, 3, 0], ['live', 5, 3, 0], ['rec', 6, 3, 0], ['suiv', 7, 3, 0],
+               ['pauserec', 4, 1, 1], ['chap', 5, 1, 1], ['memoire', 6, 1, 1], ['prec', 7, 3, 1]];
+    c.forEach((k, i) => l.push([k, i, 0, 0])); mi.forEach((k, i) => l.push([k, i, 1, 0])); z.forEach((k, i) => l.push([k, i, 2, 0]));
+    [s[1], ...w].forEach((k, i) => l.push([k, 4 + i % 3, Math.floor(i / 3), 0]));   // 9 places : plan large + 8
+    vp.forEach((k, i) => l.push([k, i, 0, 1])); vm.forEach((k, i) => l.push([k, i, 1, 1])); mi.forEach((k, i) => l.push([k, i, 2, 1])); n.forEach((k, i) => l.push([k, i, 3, 1]));
+    j.forEach((k, i) => l.push([k, 4 + i, 0, 1])); opt.forEach((k, i) => l.push([k, 4 + i, 2, 1]));
+    return l;
+  }
+  if (modele === 'mini') return [[s[0], 0, 0], [s[1], 1, 0], [s[2], 2, 0], [s[3], 0, 1], ['live', 1, 1], ['micro', 2, 1]];
+  const opt = ['grosse', 'glitch', 'chat', 'alertes'].filter(k => ids[k]);
+  if (modele === 'moyen') {
+    const l = [[s[0], 0, 0], [s[1], 1, 0], [s[2], 2, 0], [s[3], 3, 0], ['live', 4, 0], ['micro', 0, 1], ['son', 1, 1], ['cam', 2, 1], ['rec', 4, 1]];
+    opt.forEach((k, i) => l.push([k, i, 2]));
+    return l;
+  }
+  const l = [[s[0], 0, 0], [s[1], 1, 0], [s[2], 2, 0], [s[3], 3, 0], ['live', 5, 0], ['rec', 6, 0], ['pauserec', 7, 0],
+             ['micro', 0, 1], ['son', 1, 1], ['cam', 2, 1]];
+  opt.forEach((k, i) => l.push([k, i, 2]));
+  return l;
+}
+
+/* Dessin d'une icône 144 × 144 aux couleurs du thème */
+const SYMBOLES = { s0: '⏳', s1: { gaming: '🎮', cinema: '🎬', irl: '☕', musique: '🎵' }, s2: '⏸', s3: '👋', live: '📡', rec: '⏺', pauserec: '⏯',
+                   micro: '🎤', son: '🔊', cam: '📷', grosse: '🔍', glitch: '⚡', chat: '💬', alertes: '🔔', c: '🎥', m: '🎤', auto: '🤖',
+                   n: '🏷️', vp: '🔊', vm: '🔉', j: ['🎺', '👏', '😂', '🥁'], z: '🔍', w: '🎬', w0: '👥', sujet: '📝', chap: '🔖', clip: '✂️', memoire: '💾', suiv: '▶️', prec: '◀️' };
+SYMBOLES.s1.podcast = '🎙️';
+const base = cle => { const m = /^(c|m|n|vp|vm|j|z|w)\d$/.exec(cle); return m ? m[1] : cle; };   // c1, vp2… → c, vp
+const COULEUR = { s0: 'c2', s1: 'c1', s2: 'c4', s3: 'c3', live: 'c1', rec: 'c1', pauserec: 'c4', micro: 'c2', son: 'c2', cam: 'c3', grosse: 'c3', glitch: 'c4', chat: 'c2', alertes: 'c4', c: 'c1', m: 'c2', auto: 'c4',
+                  n: 'c3', vp: 'c2', vm: 'c2', j: 'c4', z: 'c1', w: 'c1', sujet: 'c1', chap: 'c3', clip: 'c1', memoire: 'c3', suiv: 'c4', prec: 'c4' };
+function icone(cle, texte, th) {
+  const c = document.createElement('canvas'); c.width = c.height = 144;
+  const g = c.getContext('2d'), coul = th[COULEUR[base(cle)]];
+  g.fillStyle = th.fond; g.fillRect(0, 0, 144, 144);
+  const deg = g.createLinearGradient(0, 0, 0, 144); deg.addColorStop(0, coul + '30'); deg.addColorStop(1, coul + '05');
+  g.fillStyle = deg; g.fillRect(0, 0, 144, 144);
+  g.shadowColor = coul; g.shadowBlur = 14; g.strokeStyle = coul; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(8, 8, 128, 128, 18); g.stroke(); g.shadowBlur = 0;
+  let sym = SYMBOLES[cle] || SYMBOLES[base(cle)];
+  if (Array.isArray(sym)) sym = sym[parseInt(cle.replace(/\D/g, ''), 10) - 1] || sym[0];
+  else if (typeof sym === 'object') sym = sym[TY];
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '54px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  g.fillText(sym, 72, 60);
+  let t = th.police === 'Press Start 2P' ? 13 : 20;
+  let texteAff = th.police === 'Press Start 2P' ? texte.normalize('NFD').replace(/[̀-ͯ]/g, '') : texte;
+  // Drive-in : écriture attachée, plus lisible en « Majuscule Au Début »
+  if (th.police === 'Lobster') texteAff = texteAff.toLocaleLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase());
+  do { g.font = `900 ${t}px "${th.police}", sans-serif`; t--; } while (g.measureText(texteAff).width > 120 && t > 8);
+  g.fillStyle = '#fff'; g.shadowColor = coul; g.shadowBlur = 8;
+  g.fillText(texteAff, 72, 114);
+  return c.toDataURL('image/png');
+}
+/* Touches « bien lisibles » : une couleur par famille, le nom en gros, l'état en haut.
+   Le plugin OBS d'Elgato montre l'image 0 quand c'est actif (scène à l'écran, micro ouvert, source visible) et l'image 1 sinon. */
+const FAMILLE = { s0: 'scene', s1: 'scene', s2: 'scene', s3: 'scene', c: 'cam', w: 'cam', cam: 'cam', grosse: 'cam', z: 'zoom', m: 'micro', micro: 'micro', son: 'micro', vp: 'volume', vm: 'volume',
+                  n: 'nom', j: 'son', live: 'direct', rec: 'direct', pauserec: 'outil', chap: 'outil', clip: 'outil', memoire: 'outil', auto: 'auto', sujet: 'effet', glitch: 'effet', chat: 'effet', alertes: 'effet', suiv: 'page', prec: 'page' };
+const COUL_FAMILLE = { scene: '#6a1fc2', cam: '#0b57e0', zoom: '#c94f00', micro: '#12803a', volume: '#0d4f28', nom: '#4a5568', son: '#00707c', outil: '#39424f', effet: '#4a5568', auto: '#39424f', direct: '#39424f', page: '#111827' };
+/* Ce que la touche doit montrer : famille, texte du haut, et l'état (jaune, rouge, rose ou rien) */
+function etatTouche(cle, actif) {
+  const b = base(cle), F = I18N[$('lg').value].familles, fam = cle === 's1' && TY === 'podcast' ? 'cam' : FAMILLE[b];
+  const montre = ['scene', 'zoom'].includes(fam) || (fam === 'cam' && !['cam', 'grosse'].includes(b));
+  let etat = '', haut = cle === 'son' ? F.son : F[fam];
+  if (fam === 'micro') { if (!actif) { etat = 'rouge'; haut = F.coupe; } }
+  else if (actif && montre) { etat = 'jaune'; haut = F.ecran; }
+  else if (actif && fam === 'direct') { etat = 'rouge'; haut = F.marche; }
+  else if (actif && (fam === 'auto' || cle === 'memoire')) { etat = 'rose'; haut = F.marche; }
+  else if (actif && ['effet', 'nom', 'cam'].includes(fam)) { etat = 'rose'; haut = F.affiche; }
+  return { b, fam, haut, etat };
+}
+function iconeLisible(cle, texte, actif) {
+  const c = document.createElement('canvas'); c.width = c.height = 144;
+  const g = c.getContext('2d'), { b, fam, haut, etat } = etatTouche(cle, actif);
+  const fond = { jaune: '#ffd800', rouge: '#d0021b', rose: '#c2187a' }[etat] || COUL_FAMILLE[fam], encre = etat === 'jaune' ? '#000' : '#fff';
+  const police = t => `900 ${t}px "Montserrat", "Arial Black", sans-serif`;
+  g.fillStyle = fond; g.fillRect(0, 0, 144, 144);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (fam === 'page') {
+    g.fillStyle = '#fff'; g.beginPath();
+    if (cle === 'suiv') { g.moveTo(48, 26); g.lineTo(104, 62); g.lineTo(48, 98); } else { g.moveTo(96, 26); g.lineTo(40, 62); g.lineTo(96, 98); }
+    g.fill(); g.font = police(24); g.fillText(texte, 72, 122); return c.toDataURL('image/png');
+  }
+  g.fillStyle = encre === '#000' ? '#000' : 'rgba(0,0,0,.45)'; g.fillRect(0, 0, 144, 34);
+  g.fillStyle = encre === '#000' ? '#ffd800' : '#fff';
+  let th = 23; do g.font = police(th--); while (g.measureText(haut).width > 130 && th > 12);
+  g.fillText(haut, 72, 18);
+  g.fillStyle = encre;
+  const signe = b === 'vp' ? '+' : b === 'vm' ? '−' : '';
+  const nom = signe ? texte.replace(/ [+−]$/, '') : texte;
+  // Coupe le nom en 1 à 3 lignes et garde la coupe qui donne les plus grosses lettres
+  const mots = nom.split(/\s+/), H = 52, coupes = [];
+  for (let m = 0; m < 1 << Math.min(mots.length - 1, 5); m++) {
+    const l = [mots[0]]; mots.slice(1).forEach((x, i) => { if (m >> i & 1) l.push(x); else l[l.length - 1] += ' ' + x; });
+    if (l.length <= 3) coupes.push(l);
+  }
+  const zone = signe ? H : 104;
+  let choix = coupes[0], taille = 0;
+  for (const l of coupes) {
+    g.font = police(100);
+    const t = Math.min(46, 122 / Math.max(...l.map(x => g.measureText(x).width)) * 100, (zone / l.length) / 1.08);
+    if (t > taille + .5) { taille = t; choix = l; }
+  }
+  // Une image en bas s'il reste de la place (noms sur 1 ou 2 lignes)
+  let sym = SYMBOLES[cle] || SYMBOLES[b];
+  if (cle === 's1' && fam === 'cam') sym = '🎬';
+  if (Array.isArray(sym)) sym = sym[parseInt(cle.replace(/\D/g, ''), 10) - 1] || sym[0]; else if (typeof sym === 'object') sym = sym[TY];
+  const hTexte = choix.length * taille * 1.08, place = 104 - hTexte, avecSym = !signe && place >= 36;
+  const centre = signe ? 60 : avecSym ? 38 + hTexte / 2 + (place - 40) / 3 : 89;
+  g.font = police(taille); choix.forEach((x, i) => g.fillText(x, 72, centre + (i - (choix.length - 1) / 2) * taille * 1.08));
+  if (signe) { g.font = police(84); g.fillText(signe, 72, 108); }
+  else if (avecSym) { g.font = '36px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; g.fillText(sym, 72, 121); }
+  if (fam === 'micro' && !actif) { g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(3, 3, 138, 138); }
+  return c.toDataURL('image/png');
+}
+/* Huit autres styles. Mêmes couleurs et même logique d'état que « bien lisible » : jaune = à l'écran, rouge = micro coupé ou en marche, rose = affiché. */
+const VIVE = { scene: '#b06bff', cam: '#3d9bff', zoom: '#ff8a2b', micro: '#2be870', volume: '#1fc98a', nom: '#a9bad0', son: '#1fdcec', outil: '#c3cfdf', effet: '#a9bad0', auto: '#c3cfdf', direct: '#c3cfdf', page: '#ffffff' };
+const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+const melange = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, '0')).join('');
+/* Écrit un nom sur 1 à 3 lignes, le plus gros possible, centré en (x, y) dans une boîte l × h */
+function ecrisNom(g, nom, x, y, l, h, max, police, contour) {
+  const mots = nom.split(/\s+/); let choix = [nom], taille = 0;
+  for (let m = 0; m < 1 << Math.min(mots.length - 1, 5); m++) {
+    const li = [mots[0]]; mots.slice(1).forEach((w, i) => { if (m >> i & 1) li.push(w); else li[li.length - 1] += ' ' + w; });
+    if (li.length > 3) continue;
+    g.font = police(100);
+    const t = Math.min(max, l / Math.max(...li.map(w => g.measureText(w).width)) * 100, h / li.length / 1.08);
+    if (t > taille + .5) { taille = t; choix = li; }
+  }
+  g.font = police(taille);
+  choix.forEach((w, i) => { const yy = y + (i - (choix.length - 1) / 2) * taille * 1.08; if (contour) g.strokeText(w, x, yy); g.fillText(w, x, yy); });
+}
+function iconeStyle(style, cle, texte, actif) {
+  const c = document.createElement('canvas'); c.width = c.height = 144;
+  const g = c.getContext('2d'), { b, fam, haut, etat } = etatTouche(cle, actif);
+  const signe = b === 'vp' ? '+' : b === 'vm' ? '−' : '', nom = signe ? texte.replace(/ [+−]$/, '') : texte, page = fam === 'page';
+  const vif = { jaune: '#ffd800', rouge: '#ff2b3d', rose: '#ff4fb4' }[etat] || VIVE[fam], plein = !!etat, noir = etat === 'jaune';
+  let sym = SYMBOLES[cle] || SYMBOLES[b];
+  if (cle === 's1' && fam === 'cam') sym = '🎬';
+  if (Array.isArray(sym)) sym = sym[parseInt(cle.replace(/\D/g, ''), 10) - 1] || sym[0]; else if (typeof sym === 'object') sym = sym[TY];
+  const gras = t => `900 ${t}px "Montserrat", "Arial Black", sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  // L'image de la touche : flèche (pages), + ou − (volume), sinon l'émoji ; barrée quand le micro est coupé
+  const image = (x, y, t, encre) => {
+    g.fillStyle = encre || '#fff';
+    if (page) { const s = cle === 'suiv' ? 1 : -1, r = t * .42; g.beginPath(); g.moveTo(x - s * r * .8, y - r); g.lineTo(x + s * r, y); g.lineTo(x - s * r * .8, y + r); g.fill(); return; }
+    if (signe) { g.font = gras(t * 1.25); g.fillText(signe, x, y); return; }
+    g.font = `${t}px ${EMOJI}`; g.fillText(sym, x, y + t * .05);
+    if (etat === 'rouge' && fam === 'micro') { const r = t * .52; g.lineCap = 'round'; for (const [co, la] of [['#fff', t * .24], ['#d0021b', t * .13]]) { g.strokeStyle = co; g.lineWidth = la; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.stroke(); } }
+  };
+  const cadre = (x, y, l, h, r) => { g.beginPath(); g.roundRect(x, y, l, h, r); };
+
+  if (style === 'neon') {
+    g.fillStyle = '#05050b'; g.fillRect(0, 0, 144, 144);
+    g.shadowColor = vif; g.shadowBlur = 16; g.strokeStyle = vif; g.lineWidth = 5; cadre(9, 9, 126, 126, 20);
+    if (plein) { g.fillStyle = vif; g.fill(); } else { g.fillStyle = vif + '22'; g.stroke(); g.stroke(); g.shadowBlur = 0; g.fill(); }
+    g.shadowBlur = 0;
+    image(72, 46, 46, plein ? (noir ? '#000' : '#fff') : vif);
+    if (!plein) { g.shadowColor = vif; g.shadowBlur = 12; }
+    g.fillStyle = noir ? '#000' : '#fff'; ecrisNom(g, nom, 72, 101, 110, 50, 34, gras);
+  } else if (style === 'glace') {
+    g.fillStyle = '#000'; g.fillRect(0, 0, 144, 144);
+    const f = etat ? vif : COUL_FAMILLE[fam], d = g.createLinearGradient(0, 4, 0, 140);
+    d.addColorStop(0, melange(f, '#ffffff', .4)); d.addColorStop(.5, f); d.addColorStop(1, melange(f, '#000000', .45));
+    g.fillStyle = d; cadre(4, 4, 136, 136, 28); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5; cadre(6, 6, 132, 132, 26); g.stroke();
+    image(72, 44, 46, noir ? '#000' : '#fff');
+    g.save(); cadre(4, 4, 136, 136, 28); g.clip(); const r = g.createLinearGradient(0, 6, 0, 66); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,.04)');
+    g.fillStyle = r; g.beginPath(); g.ellipse(72, 10, 92, 54, 0, 0, 7); g.fill(); g.restore();
+    if (!noir) { g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 5; g.shadowOffsetY = 2; }
+    g.fillStyle = noir ? '#000' : '#fff'; ecrisNom(g, nom, 72, 101, 118, 54, 36, gras);
+  } else if (style === 'arcade') {
+    g.fillStyle = '#14161d'; g.fillRect(0, 0, 144, 144);
+    const allume = plein || (fam === 'micro' && actif), f = allume ? vif : melange(vif, '#000000', .35);
+    g.fillStyle = '#000'; g.beginPath(); g.arc(72, 54, 50, 0, 7); g.fill();
+    if (allume) { g.shadowColor = vif; g.shadowBlur = 20; }
+    g.fillStyle = melange(f, '#000000', .5); g.beginPath(); g.arc(72, 54, 46, 0, 7); g.fill(); g.shadowBlur = 0;
+    const d = g.createRadialGradient(60, 34, 4, 72, 52, 44); d.addColorStop(0, melange(f, '#ffffff', .6)); d.addColorStop(.6, f); d.addColorStop(1, melange(f, '#000000', .25));
+    g.fillStyle = d; g.beginPath(); g.arc(72, 51, 40, 0, 7); g.fill();
+    image(72, 51, 42, '#000');
+    g.fillStyle = plein ? vif : '#fff'; ecrisNom(g, nom, 72, 124, 136, 36, 27, gras);
+  } else if (style === 'image') {
+    g.fillStyle = etat ? vif : COUL_FAMILLE[fam]; g.fillRect(0, 0, 144, 144);
+    image(72, 50, 74, noir ? '#000' : '#fff');
+    g.fillStyle = '#000'; g.fillRect(0, 98, 144, 46);
+    g.fillStyle = plein ? vif : '#fff'; ecrisNom(g, nom, 72, 122, 134, 42, 32, gras);
+  } else if (style === 'sobre') {
+    g.fillStyle = plein ? vif : '#0e0f13'; g.fillRect(0, 0, 144, 144);
+    if (!plein) { g.fillStyle = vif; g.fillRect(0, 130, 144, 14); }
+    g.fillStyle = noir ? '#000' : plein ? '#fff' : vif; if (haut) { let t = 20; do g.font = gras(t--); while (g.measureText(haut).width > 128 && t > 11); g.fillText(haut, 72, 20); }
+    if (page) image(72, 52, 60, '#fff');
+    if (signe) image(72, 100, 48, '#fff');
+    g.fillStyle = noir ? '#000' : '#fff'; ecrisNom(g, nom, 72, page ? 108 : signe ? 56 : 81, 128, page ? 30 : signe ? 40 : 88, 48, gras);
+  } else if (style === 'pixel') {
+    const f = plein ? vif : melange(vif, '#05050b', .78);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 144, 144); g.fillStyle = plein ? '#fff' : vif;
+    for (const [x, y, l, h] of [[12, 0, 120, 6], [12, 138, 120, 6], [0, 12, 6, 120], [138, 12, 6, 120], [6, 6, 6, 6], [132, 6, 6, 6], [6, 132, 6, 6], [132, 132, 6, 6]]) g.fillRect(x, y, l, h);
+    g.fillStyle = f; g.fillRect(12, 6, 120, 132); g.fillRect(6, 12, 132, 120);
+    if (page || signe) image(72, 48, 52, '#fff');
+    else { // émoji dessiné tout petit puis agrossi : de vrais gros pixels
+      const p = document.createElement('canvas'); p.width = p.height = 22; const q = p.getContext('2d');
+      q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `17px ${EMOJI}`; q.fillStyle = '#fff'; q.fillText(sym, 11, 12);
+      g.imageSmoothingEnabled = false; g.drawImage(p, 39, 14, 66, 66);
+      if (etat === 'rouge' && fam === 'micro') { g.fillStyle = '#fff'; for (let i = 0; i < 10; i++) g.fillRect(42 + i * 6, 17 + i * 6, 12, 6); }
+    }
+    g.fillStyle = noir ? '#000' : '#fff';
+    ecrisNom(g, nom.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), 72, 108, 118, 44, 22, t => `${t}px "Press Start 2P", monospace`);
+  } else if (style === 'bd') {
+    const f = etat ? vif : melange(COUL_FAMILLE[fam], VIVE[fam], .45);
+    g.fillStyle = f; g.fillRect(0, 0, 144, 144); g.fillStyle = melange(f, '#ffffff', .3);
+    for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) { g.beginPath(); g.arc(x * 12 + (y % 2) * 6, y * 12, 4.6 * (1 - y / 13), 0, 7); g.fill(); }
+    g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath();   // éclat derrière l'image
+    for (let i = 0; i < 24; i++) { const r = i % 2 ? 31 : 47, a = i * Math.PI / 12; g.lineTo(72 + r * 1.25 * Math.cos(a), 50 + r * .9 * Math.sin(a)); }
+    g.closePath(); g.fill(); g.stroke();
+    image(72, 50, 40, '#000');
+    g.save(); g.translate(72, 108); g.rotate(-.07); g.fillStyle = noir ? '#fff' : '#ffe94a'; g.strokeStyle = '#000'; g.lineWidth = 8;
+    ecrisNom(g, nom, 0, 0, 116, 50, 36, t => `italic 900 ${t}px "Montserrat", "Arial Black", sans-serif`, true); g.restore();
+    g.strokeStyle = '#000'; g.lineWidth = 7; g.strokeRect(3.5, 3.5, 137, 137);
+  } else {   // pastel
+    const f = plein ? vif : melange(VIVE[fam] === '#ffffff' ? '#c3cfdf' : VIVE[fam], '#ffffff', .62);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 144, 144); g.fillStyle = f; cadre(6, 6, 132, 132, 30); g.fill();
+    if (plein) { g.strokeStyle = '#1d2333'; g.lineWidth = 6; cadre(6, 6, 132, 132, 30); g.stroke(); }
+    const encre = plein && !noir ? '#fff' : '#1d2333';
+    image(72, 46, 46, encre); g.fillStyle = encre; ecrisNom(g, nom, 72, 101, 112, 52, 34, gras);
+  }
+  return c.toDataURL('image/png');
+}
+const dessin = (cle, texte, th, actif) => { const s = $('style_deck').value; return s === 'theme' ? icone(cle, texte, th) : s === 'lisible' ? iconeLisible(cle, texte, actif) : iconeStyle(s, cle, texte, actif); };
+function textesTouches(r) {
+  const T = I18N[r.lg].touches, NS = TYPES[r.ty][r.lg].scenes;
+  const t = { s0: NS[0].toUpperCase(), s1: NS[1].toUpperCase(), s2: NS[2].toUpperCase(), s3: NS[3].toUpperCase(), ...T };
+  if (r.ty === 'podcast') r.noms.forEach((n, i) => { const N = n.toUpperCase(), k = i + 1;
+    t['c' + k] = N; t['m' + k] = N; t['n' + k] = N; t['vp' + k] = N + ' +'; t['vm' + k] = N + ' −'; t['z' + k] = N; });
+  if (r.ty === 'podcast') { t.w0 = I18N[r.lg].sources.mosaique.toUpperCase(); anglesDe(r).forEach(a => t['w' + (a.k + 1)] = a.nom.toUpperCase()); }
+  return t;
+}
+async function policesPretes(th) { try { await Promise.all([document.fonts.load(`900 20px "${th.police}"`), document.fonts.load('900 20px "Montserrat"')]); } catch (e) {} }
+
+function majTouches() {
+  const r = reglages(), m = MODELES[r.deck];
+  $('creer_deck').classList.toggle('cache', !m);
+  if (!m) { $('touches').innerHTML = ''; return; }
+  const th = THEMES[r.t], { ids } = collection(), txt = textesTouches(r), grille = {};
+  let nbPages = 1;
+  plan(r.deck, ids, r).forEach(([k, x, y, p = 0]) => { grille[p + ':' + x + ',' + y] = k; nbPages = Math.max(nbPages, p + 1); });
+  policesPretes(th).then(() => {
+    let h = '';
+    for (let p = 0; p < nbPages; p++) {
+      if (nbPages > 1) h += `<p class="note">Page ${p + 1}</p>`;
+      h += `<div class="grille" style="grid-template-columns:repeat(${m.col}, 1fr)">`;
+      for (let y = 0; y < m.lig; y++) for (let x = 0; x < m.col; x++) { const k = grille[p + ':' + x + ',' + y]; h += k ? `<img src="${dessin(k, txt[k], th, /^(m\d|micro|son|s1|auto)$/.test(k))}" title="${String(txt[k]).replace(/["<&]/g, '')}">` : '<div></div>'; }
+      h += '</div>';
+    }
+    $('touches').innerHTML = h;
+  });
+}
+
+/* Zip sans compression (format attendu par Stream Deck : .streamDeckProfile) */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(fichiers) {   // fichiers : [[chemin, Uint8Array | null (dossier)]]
+  const enc = new TextEncoder(), morceaux = [], central = []; let pos = 0;
+  const d = new Date(), heure = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), jour = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const [chemin, donnees] of fichiers) {
+    const nom = enc.encode(chemin), b = donnees || new Uint8Array(0), crc = crc32(b);
+    const loc = new DataView(new ArrayBuffer(30));
+    loc.setUint32(0, 0x04034b50, true); loc.setUint16(4, 20, true); loc.setUint16(6, 0x0800, true); loc.setUint16(8, 0, true);
+    loc.setUint16(10, heure, true); loc.setUint16(12, jour, true); loc.setUint32(14, crc, true); loc.setUint32(18, b.length, true); loc.setUint32(22, b.length, true);
+    loc.setUint16(26, nom.length, true); loc.setUint16(28, 0, true);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true); cen.setUint16(10, 0, true);
+    cen.setUint16(12, heure, true); cen.setUint16(14, jour, true); cen.setUint32(16, crc, true); cen.setUint32(20, b.length, true); cen.setUint32(24, b.length, true);
+    cen.setUint16(28, nom.length, true); cen.setUint32(38, donnees ? 0 : 0x10, true); cen.setUint32(42, pos, true);
+    morceaux.push(new Uint8Array(loc.buffer), nom, b); central.push(new Uint8Array(cen.buffer), nom);
+    pos += 30 + nom.length + b.length;
+  }
+  const tailleC = central.reduce((s, x) => s + x.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, fichiers.length, true); fin.setUint16(10, fichiers.length, true);
+  fin.setUint32(12, tailleC, true); fin.setUint32(16, pos, true);
+  const tout = new Uint8Array(pos + tailleC + 22); let o = 0;
+  for (const x of [...morceaux, ...central, new Uint8Array(fin.buffer)]) { tout.set(x, o); o += x.length; }
+  return tout;
+}
+const enOctets = obj => new TextEncoder().encode(JSON.stringify(obj));
+const pngOctets = url => Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+const nomImage = () => Array.from({ length: 26 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.random() * 36 | 0]).join('') + 'Z.png';
+
+async function profilStreamDeck() {
+  const r = reglages(), m = MODELES[r.deck], th = THEMES[r.t];
+  const { coll, ids, noms, ou = {}, micros = [], sons = [] } = collection(), NS = TYPES[r.ty][r.lg].scenes, S = I18N[r.lg].sources, txt = textesTouches(r);
+  await policesPretes(th);
+  const nomProfil = 'Overlay Studio - ' + r.n;
+  const profil = uuid().toUpperCase(), pageVide = uuid();
+  const base = `Profiles/${profil}.sdProfile/`;
+  const PAGES = { name: 'Pages', UUID: 'com.elgato.streamdeck.page', Version: '1.0' };
+  const etat = (img) => ({ FontFamily: '', FontSize: 12, FontStyle: '', FontUnderline: false, Image: 'Images/' + img, OutlineThickness: 2, ShowTitle: false, TitleAlignment: 'bottom', TitleColor: '#ffffff' });
+  // L'icône est rangée dans le dossier de la page où la touche est placée (voir plus bas)
+  const action = (cle, uuidAction, nom, settings, plugin) => {
+    const img = nomImage(), img2 = nomImage();   // actif, inactif
+    const a = { ActionID: uuid(), LinkedTitle: true, Name: nom, Plugin: plugin || OBS_PLUGIN, Resources: null, Settings: settings, State: 0,
+                States: plugin ? [etat(img)] : [etat(img), etat(img2)], UUID: uuidAction };
+    Object.defineProperty(a, '_icone', { value: plugin ? [[img, cle, true]] : [[img, cle, true], [img2, cle, false]], enumerable: false });
+    return a;
+  };
+  const visible = (cle) => { const sc = ou[cle] || NS[1];
+    return { collection: coll.name, icon: 'media', scene: sc, sceneitemid: ids[cle], sceneitemname: noms[cle], sceneitemscene: sc, toplevelscene: sc }; };
+  const FAB = {
+    s0: () => action('s0', 'com.elgato.obsstudio.scene', 'Scene', { scene: NS[0], target: 'program' }),
+    s1: () => action('s1', 'com.elgato.obsstudio.scene', 'Scene', { scene: NS[1], target: 'program' }),
+    s2: () => action('s2', 'com.elgato.obsstudio.scene', 'Scene', { scene: NS[2], target: 'program' }),
+    s3: () => action('s3', 'com.elgato.obsstudio.scene', 'Scene', { scene: NS[3], target: 'program' }),
+    live: () => action('live', 'com.elgato.obsstudio.stream', 'Stream', { isInMultiAction: false, longpress: false }),
+    rec: () => action('rec', 'com.elgato.obsstudio.record', 'Record', { isInMultiAction: false }),
+    pauserec: () => action('pauserec', 'com.elgato.obsstudio.record.pause', 'Record pause', { isInMultiAction: false }),
+    micro: () => action('micro', 'com.elgato.obsstudio.mixeraudio', 'Mixer audio', { type: 'mute', mode: 'toggle', source: S.micro }),
+    son: () => action('son', 'com.elgato.obsstudio.mixeraudio', 'Mixer audio', { type: 'mute', mode: 'toggle', source: S.bureau }),
+    cam: () => action('cam', 'com.elgato.obsstudio.source', 'Source visibility', visible('cam')),
+    grosse: () => action('grosse', 'com.elgato.obsstudio.source', 'Source visibility', visible('grosse')),
+    glitch: () => action('glitch', 'com.elgato.obsstudio.source', 'Source visibility', visible('glitch')),
+    chat: () => action('chat', 'com.elgato.obsstudio.source', 'Source visibility', visible('chat')),
+    alertes: () => action('alertes', 'com.elgato.obsstudio.source', 'Source visibility', visible('alertes')),
+  };
+  if (r.ty === 'podcast') {
+    r.noms.forEach((n, i) => {
+      FAB['c' + (i + 1)] = () => action('c' + (i + 1), 'com.elgato.obsstudio.scene', 'Scene', { scene: sceneCam(r.lg, n), target: 'program' });
+      FAB['m' + (i + 1)] = () => action('m' + (i + 1), 'com.elgato.obsstudio.mixeraudio', 'Mixer audio', { type: 'mute', mode: 'toggle', source: micros[i] });
+    });
+    FAB.auto = () => action('auto', 'com.elgato.obsstudio.source', 'Source visibility', visible('auto'));
+    if (r.zoom) r.noms.forEach((n, i) => FAB['z' + (i + 1)] = () => action('z' + (i + 1), 'com.elgato.obsstudio.scene', 'Scene', { scene: sceneZoom(n), target: 'program' }));
+    anglesDe(r).forEach(a => FAB['w' + (a.k + 1)] = () => action('w' + (a.k + 1), 'com.elgato.obsstudio.scene', 'Scene', { scene: a.scene, target: 'program' }));
+    if (cameraLarge(r)) FAB.w0 = () => action('w0', 'com.elgato.obsstudio.scene', 'Scene', { scene: S.mosaique, target: 'program' });
+    FAB.sujet = () => action('sujet', 'com.elgato.obsstudio.source', 'Source visibility', visible('sujet'));
+    FAB.chap = () => action('chap', 'com.elgato.obsstudio.record.addchapter', 'Add chapter', { name: S.chapitre, autonumber: true });
+    FAB.clip = () => action('clip', 'com.elgato.obsstudio.replaybuffer.save', 'Save replay', {});
+    FAB.memoire = () => action('memoire', 'com.elgato.obsstudio.replaybuffer', 'Replay buffer', {});
+    r.noms.forEach((n, i) => {
+      const k = i + 1;
+      FAB['n' + k] = () => action('n' + k, 'com.elgato.obsstudio.source', 'Source visibility', visible('n' + k));
+      FAB['vp' + k] = () => action('vp' + k, 'com.elgato.obsstudio.mixeraudio', 'Mixer audio', { type: 'adjust', step: 3, style: 'static', source: micros[i] });
+      FAB['vm' + k] = () => action('vm' + k, 'com.elgato.obsstudio.mixeraudio', 'Mixer audio', { type: 'adjust', step: -3, style: 'static', source: micros[i] });
+    });
+    sons.forEach((nomSon, i) => FAB['j' + (i + 1)] = () => action('j' + (i + 1), 'com.elgato.obsstudio.source.media', 'Media', { source: nomSon, action: 'play_restart' }));
+  }
+  FAB.suiv = () => action('suiv', 'com.elgato.streamdeck.page.next', 'Next page', {}, PAGES);
+  FAB.prec = () => action('prec', 'com.elgato.streamdeck.page.previous', 'Previous page', {}, PAGES);
+  if (MAC) delete FAB.son;
+  const pages = [], images = [];
+  for (const [k, x, y, p = 0] of plan(r.deck, ids, r)) {
+    if (!FAB[k]) continue;
+    while (pages.length <= p) pages.push({ id: uuid(), actions: {} });
+    const a = FAB[k], obj = a();
+    for (const [img, cle, actif] of obj._icone) images.push([`${base}Profiles/${pages[p].id.toUpperCase()}/Images/${img}`, pngOctets(dessin(cle, txt[cle], th, actif))]);
+    pages[p].actions[x + ',' + y] = obj;
+  }
+  const manifeste = { Device: { Model: m.code, UUID: '' }, Name: nomProfil,
+    Pages: { Current: '00000000-0000-0000-0000-000000000000', Default: pageVide, Pages: pages.map(pg => pg.id) }, Version: '3.0' };
+  const paquet = { AppVersion: '7.0.0.0', DeviceModel: m.code, DeviceSettings: null, FormatVersion: 1, OSType: MAC ? 'macOS' : 'Windows', OSVersion: '',
+    RequiredPlugins: pages.length > 1 ? ['com.elgato.obsstudio', 'com.elgato.streamdeck.page'] : ['com.elgato.obsstudio'] };
+  const octets = zip([
+    ['package.json', enOctets(paquet)],
+    ['Profiles/', null], [base, null], [base + 'manifest.json', enOctets(manifeste)], [base + 'Profiles/', null],
+    [`${base}Profiles/${pageVide.toUpperCase()}/`, null], [`${base}Profiles/${pageVide.toUpperCase()}/manifest.json`, enOctets({ Controllers: [{ Actions: {}, Type: 'Keypad' }], Icon: '', Name: '' })],
+    ...pages.flatMap(pg => { const d = `${base}Profiles/${pg.id.toUpperCase()}/`;
+      return [[d, null], [d + 'Images/', null], ...images.filter(([chemin]) => chemin.startsWith(d)),
+              [d + 'manifest.json', enOctets({ Controllers: [{ Actions: pg.actions, Type: 'Keypad' }], Icon: '', Name: '' })]]; }),
+  ]);
+  return { octets, nomProfil, coll };
+}
+
+$('creer_deck').onclick = async () => {
+  const { octets, nomProfil, coll } = await profilStreamDeck(), T = I18N[UI];
+  const fichier = nomFichier(nomProfil, '.streamDeckProfile');
+  telecharger(octets, fichier, 'application/octet-stream');
+  $('etapes_deck').innerHTML = T.etapes_deck.map(e => '<li>' + e.replace('{f}', fichier).replace('{c}', nomProfil).replace('{o}', coll.name) + '</li>').join('');
+};
+
+if (!LOCAL) { $('creer').disabled = true; $('creer_deck').disabled = true; $('demo').style.display = 'block'; }
+
+$('lg').value = UI;
+document.querySelector('.theme[data-t="neon"]').classList.add('actif');
+document.querySelector('.type[data-ty="gaming"]').classList.add('actif');
+traduire();
+
+// Réglages déjà remplis par l'adresse (raccourci personnel) : ?ty=podcast&t=noir&nb=4&n=Nom&titre=Titre
+{ const Q = new URLSearchParams(location.search);
+  if (!Q.has('essai')) {
+    for (const k of ['n', 'titre', 'nb', 'deck']) if (Q.get(k)) $(k).value = Q.get(k);
+    if (THEMES[Q.get('t')]) document.querySelector(`.theme[data-t="${Q.get('t')}"]`).click();
+    if (TYPES[Q.get('ty')]) document.querySelector(`.type[data-ty="${Q.get('ty')}"]`).click();
+  } }
+
+// Essai : ?essai=1&ty=cinema&t=luxe&deck=xl → écrit la collection et le profil (base64) dans la page (vérification automatique)
+const PE = new URLSearchParams(location.search);
+if (PE.has('essai')) {
+  if (TYPES[PE.get('ty')]) document.querySelector(`.type[data-ty="${PE.get('ty')}"]`).click();
+  if (THEMES[PE.get('t')]) document.querySelector(`.theme[data-t="${PE.get('t')}"]`).click();
+  // .invalid : domaine réservé qui n'existe jamais (pas de vraie page chargée dans OBS) ; w=0 → sans alertes ni chat
+  $('n').value = 'Christ is back';
+  if (PE.get('w') !== '0') { $('alertes').value = 'https://alertes.invalid/'; $('chat').value = 'https://chat.invalid/'; }
+  if (PE.get('al')) $('alertes').value = Array.from({ length: +PE.get('al') }, (_, i) => `https://site${i + 1}.invalid/a?token=x${i}`).join('\n');
+  if (PE.get('res')) $('res').value = PE.get('res');
+  if (PE.get('nb')) $('nb').value = PE.get('nb');
+  if (PE.get('plus')) CAMERAS = Array.from({ length: +PE.get('plus') }, (_, i) => ({ nom: i === 3 ? 'Début' : '', genre: i % 2 ? 'cote' : 'large' }));
+  if (PE.get('titre')) $('titre').value = PE.get('titre');
+  if (PE.get('zoom')) $('zoom').value = PE.get('zoom');
+  if (PE.get('style')) $('style_deck').value = PE.get('style');
+  champsDuType();
+  $('deck').value = PE.get('deck') || 'xl'; majTouches();
+  document.body.insertAdjacentHTML('beforeend', '<pre id="essai">' + JSON.stringify(collection().coll).replace(/</g, '&lt;') + '</pre>');
+  profilStreamDeck().then(({ octets }) => {
+    let s = ''; for (let i = 0; i < octets.length; i += 8192) s += String.fromCharCode(...octets.subarray(i, i + 8192));
+    document.body.insertAdjacentHTML('beforeend', '<pre id="essai_deck">' + btoa(s) + '</pre>');
+  });
+}
+</script>
+</body>
+</html>

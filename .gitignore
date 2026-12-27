@@ -1,0 +1,4 @@
+# Generated files: may contain a password / Fichiers créés par la page : ils peuvent contenir un mot de passe
+*.json
+*.streamDeckProfile
+*.bak

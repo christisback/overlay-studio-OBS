@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Overlay Studio — chat</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; }
+  body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px; box-sizing: border-box;
+         font: 700 30px/1.45 'Montserrat', sans-serif; color: #fff; text-shadow: 0 2px 8px #000; }
+  b { display: block; font-size: 64px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<!-- Affichée dans la source « Mon chat » tant que le client n'a pas collé l'adresse de son chat -->
+<div id="t"></div>
+<script>
+const en = new URLSearchParams(location.search).get('lg') === 'en';
+document.getElementById('t').innerHTML = en
+  ? '<b>💬</b>Your chat goes here.<br>In OBS, double-click “My chat” and paste your chat URL (Twitch, YouTube, Streamlabs…).'
+  : '<b>💬</b>Ton chat va ici.<br>Dans OBS, double-clique sur « Mon chat » et colle l\'adresse de ton chat (Twitch, YouTube, Streamlabs…).';
+</script>
+</body>
+</html>

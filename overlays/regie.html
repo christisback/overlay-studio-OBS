@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Overlay Studio — Régie auto</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+  body { margin: 0; padding: 20px; background: #0d0b17; color: #ece9ff; font: 18px/1.5 'Montserrat', sans-serif; }
+  h1 { font: 900 26px 'Orbitron', sans-serif; letter-spacing: 2px; margin: 0 0 6px; }
+  #etat { font-weight: 700; margin-bottom: 18px; }
+  .ok { color: #3ee68a; } .attente { color: #ffd166; } .erreur { color: #ff5470; }
+  .micro { margin: 14px 0 18px; }
+  .micro .haut { display: flex; justify-content: space-between; gap: 10px; }
+  .micro input { width: 100%; margin: 4px 0 0; accent-color: #ff2bd6; }
+  .barre { height: 22px; background: #221d3d; border-radius: 6px; position: relative; overflow: hidden; }
+  .barre i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #00f0ff, #ff2bd6); width: 0; }
+  .barre b { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
+  .regl { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 24px; margin-top: 18px; }
+  .regl label { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .regl input, .regl select { width: 100%; box-sizing: border-box; accent-color: #00f0ff; }
+  .regl select { padding: 6px; background: #17142a; color: inherit; border: 1px solid #2c2650; border-radius: 6px; font: inherit; }
+  small, .aide { color: #a59fcf; font-size: 14px; line-height: 1.35; display: block; }
+  button { background: #17142a; color: #ece9ff; border: 1px solid #00f0ff; border-radius: 8px; padding: 9px 16px; font: 700 15px 'Montserrat', sans-serif; cursor: pointer; margin: 0 8px 8px 0; }
+  .parle { color: #3ee68a; font-weight: 700; }
+  #journal { margin-top: 20px; font: 15px monospace; color: #a59fcf; white-space: pre-line; max-height: 300px; overflow: hidden; }
+</style>
+</head>
+<body>
+<h1 id="titre">RÉGIE AUTO</h1>
+<div id="etat" class="attente">…</div>
+<div><button id="auto"></button><button id="defaut"></button></div>
+<p class="aide" id="aide"></p>
+<div id="micros"></div>
+<div class="regl" id="regl"></div>
+<div id="journal"></div>
+<script>
+/* Overlay Studio — Régie automatique de podcast.
+   Écoute le niveau de chaque micro dans OBS (serveur WebSocket d'OBS, intégré depuis OBS 28)
+   et met à l'écran la caméra de la personne qui parle.
+   Règles (valeurs de départ, réglables en direct dans cette page) : une seule personne parle depuis 0,7 s → sa caméra ;
+   plusieurs → plan large ; silence de plus de 5 s → plan large ; chaque plan dure au moins « tenue » ms ;
+   un micro beaucoup plus faible que le plus fort est ignoré (« marge » : la voix du voisin captée par ton micro) ;
+   on ne touche à rien pendant les scènes Début, Pause et Fin ;
+   si quelqu'un change de scène à la main, la régie attend 15 s avant de reprendre ;
+   la régie est active quand sa source est visible (œil dans OBS ou touche AUTO du Stream Deck).
+   Ouverte dans un navigateur (hors OBS), la page sert de moniteur : elle affiche les niveaux sans changer de scène.
+
+   Régie télé (facultatif) : quand une seule personne parle longtemps, on change d'angle toutes les « alterne » ms :
+   sa caméra → son zoom → sa caméra → plan de côté… ; quand plusieurs parlent ou en silence, on alterne entre les plans larges.
+
+   Les réglages faits ici sont gardés par OBS (SetPersistentData) et envoyés aux autres pages ouvertes (BroadcastCustomEvent).
+   Réglages dans l'adresse : port, mdp, micros=a|b, cams=a|b, large, rs (scène de la régie), ri (source de la régie),
+   seuil (dB, -38 par défaut), tenue (ms, 2500 par défaut), lg, pilote=1 (forcer le pilotage hors OBS),
+   panneau=1 (réglages seulement, ne pilote jamais : pour un panneau (dock) dans OBS),
+   zooms=a|b (un par personne), angles=a|b (plans de côté), larges=a|b (caméras plan large), alterne (ms, 0 = jamais). */
+const P = new URLSearchParams(location.search);
+const LG = P.get('lg') === 'en' ? 'en' : 'fr';
+const T = {
+  fr: { attente: 'Connexion à OBS…', ok: 'Connectée à OBS', moniteur: ' — réglages en direct', off: ' — en pause (source cachée)',
+        manuel: ' — reprise dans ', ferme: "OBS ne répond pas. Vérifie : Outils → Paramètres du serveur WebSocket → Activer, et le port.",
+        mdp: 'Mot de passe WebSocket refusé : refais la collection avec le bon mot de passe.', parle: 'parle', vers: '→ ',
+        auto1: '🤖 Régie : EN MARCHE', auto0: '⏸ Régie : ARRÊTÉE', defaut: 'Remettre les réglages de départ',
+        aide: 'Parle normalement : la barre doit dépasser la ligne blanche. Tais-toi : elle doit rester en dessous. Curseur vers la gauche = micro plus sensible.',
+        jamais: 'Jamais', r: { reaction: ['Réaction', 'Temps de parole avant de passer à la caméra. Plus court = plus rapide, mais un « hum » peut suffire.'],
+          tenue: ["Durée minimum d'un plan", 'Empêche les changements trop nerveux.'], silence: ['Silence avant le plan large', 'Quand plus personne ne parle.'],
+          alterne: ["Changer d'angle après", 'Quand la même personne parle longtemps (zoom, côté).'], manuel: ['Pause après un changement à la main', 'La régie te laisse la main pendant ce temps.'],
+          marge: ['Ignorer la voix du voisin', 'Quand ton micro capte la personne à côté. Monte si la mauvaise caméra sort ; baisse si le plan large ne sort jamais quand deux personnes parlent.'] },
+        marges: ['Non', 'Un peu', 'Normal', 'Beaucoup'] },
+  en: { attente: 'Connecting to OBS…', ok: 'Connected to OBS', moniteur: ' — live settings', off: ' — paused (source hidden)',
+        manuel: ' — resuming in ', ferme: 'OBS is not answering. Check: Tools → WebSocket Server Settings → Enable, and the port.',
+        mdp: 'WebSocket password refused: rebuild the collection with the right password.', parle: 'talking', vers: '→ ',
+        auto1: '🤖 Director: ON', auto0: '⏸ Director: OFF', defaut: 'Reset to starting settings',
+        aide: 'Talk normally: the bar must go past the white line. Stay quiet: it must stay below it. Slider to the left = more sensitive mic.',
+        jamais: 'Never', r: { reaction: ['Reaction', 'Talking time before cutting to the camera. Shorter = faster, but a “hmm” may be enough.'],
+          tenue: ['Minimum shot length', 'Prevents nervous cutting.'], silence: ['Silence before the wide shot', 'When nobody is talking.'],
+          alterne: ['Switch angle after', 'When the same person talks for a while (zoom, side).'], manuel: ['Pause after a manual switch', 'The director leaves you in control for this long.'],
+          marge: ["Ignore the neighbor's voice", 'When your mic picks up the person beside you. Raise it if the wrong camera comes up; lower it if the wide shot never shows when two people talk.'] },
+        marges: ['No', 'A little', 'Normal', 'A lot'] },
+}[LG];
+const PORT = parseInt(P.get('port') || '4455', 10);
+const MDP = P.get('mdp') || '';
+const MICROS = (P.get('micros') || '').split('|').filter(Boolean);
+const CAMS = (P.get('cams') || '').split('|').filter(Boolean);
+const LARGE = P.get('large') || 'Plan large';
+const SCENE_REGIE = P.get('rs') || '', SOURCE_REGIE = P.get('ri') || '';
+const SEUIL = parseFloat(P.get('seuil') || '-38');
+const PILOTE = P.get('panneau') !== '1' && (!!window.obsstudio || P.get('pilote') === '1');
+const liste = k => (P.get(k) || '').split('|').filter(Boolean);
+const ZOOMS = liste('zooms'), ANGLES = liste('angles'), LARGES = [LARGE, ...liste('larges')];
+// Réglages de départ (adresse) ; « R » = réglages en cours, modifiables en direct
+const DEPART = { seuils: MICROS.map(() => SEUIL), reaction: 700, tenue: parseInt(P.get('tenue') || '2500', 10), silence: 5000,
+                 alterne: parseInt(P.get('alterne') || '0', 10), manuel: 15000, marge: 12 };
+const SIGNATURE = JSON.stringify([MICROS, DEPART]);   // collection refaite avec d'autres choix → on repart des nouveaux choix
+const copie = o => JSON.parse(JSON.stringify(o));
+let R = copie(DEPART);
+const EN_DIRECT = new Set([...LARGES, ...CAMS, ...ZOOMS, ...ANGLES]);     // les seules scènes que la régie a le droit de changer
+// Suite des plans quand la personne i parle seule : caméra, zoom, caméra, côté…
+function suite(i) {
+  const s = [CAMS[i]];
+  if (ZOOMS[i]) s.push(ZOOMS[i]);
+  for (const a of ANGLES) s.push(CAMS[i], a);
+  if (ZOOMS[i] && ANGLES.length) s.push(CAMS[i], ZOOMS[i]);
+  return s;
+}
+const ECART = 500, CASE = 'overlay_studio_regie', MOI = Math.random().toString(36).slice(2);
+
+const $ = id => document.getElementById(id);
+const etat = MICROS.map(() => ({ db: -100, dernier: 0, depuis: 0 }));
+let orateur = -1, etape = 0, etapeLarge = 0;
+let ws, programme = '', active = true, idRegie = null, dernierChangement = Date.now(), pauseJusqua = 0, attendu = null, numero = 0;
+const enAttente = new Map();
+/* Sons : cachés au repos, pour qu'OBS ne les parte pas en s'ouvrant. Une touche du Stream Deck lance le son → on montre
+   la source (elle repart du début) ; à la fin du son, on la cache. Fonctionne même quand la régie est en pause. */
+const SCENE_SONS = P.get('ss') || '', SONS = liste('sons'), idSon = {}, sonVisible = {};
+function montreSon(nom, visible) {
+  if (!PILOTE || idSon[nom] === undefined || sonVisible[nom] === visible) return;
+  sonVisible[nom] = visible;
+  demande('SetSceneItemEnabled', { sceneName: SCENE_SONS, sceneItemId: idSon[nom], sceneItemEnabled: visible });
+}
+
+$('micros').innerHTML = MICROS.map((m, i) => `<div class="micro"><div class="haut"><span>${m.replace(/</g, '&lt;')} <span id="p${i}"></span></span><span id="v${i}"></span></div>
+  <div class="barre"><i id="b${i}"></i><b id="l${i}"></b></div><input type="range" id="s${i}" min="-60" max="0" step="1"></div>`).join('');
+const CURSEURS = { reaction: [300, 1500, 100], tenue: [1000, 10000, 500], silence: [2000, 15000, 1000], alterne: [0, 30000, 1000], manuel: [0, 60000, 5000] };
+const MARGES = [0, 18, 12, 6];     // dB sous le micro le plus fort (0 = ne rien ignorer)
+$('regl').innerHTML = Object.keys(T.r).filter(k => k !== 'alterne' || ZOOMS.length || ANGLES.length || LARGES.length > 1).map(k => {
+  const c = CURSEURS[k];
+  return `<div><label for="r_${k}">${T.r[k][0]}<span id="t_${k}"></span></label>` + (c ? `<input type="range" id="r_${k}" min="${c[0]}" max="${c[1]}" step="${c[2]}">`
+    : `<select id="r_${k}">${MARGES.map((v, i) => `<option value="${v}">${T.marges[i]}</option>`).join('')}</select>`) + `<small>${T.r[k][1]}</small></div>`;
+}).join('');
+$('aide').textContent = T.aide; $('defaut').textContent = T.defaut;
+function montre() {               // réglages → curseurs
+  MICROS.forEach((_, i) => { $('s' + i).value = R.seuils[i]; $('v' + i).textContent = R.seuils[i] + ' dB'; $('l' + i).style.left = (R.seuils[i] + 60) / 60 * 100 + '%'; });
+  for (const k in T.r) { const e = $('r_' + k); if (!e) continue; e.value = R[k];
+    if (CURSEURS[k]) $('t_' + k).textContent = k === 'alterne' && !R[k] ? T.jamais : (R[k] / 1000).toLocaleString(LG) + ' s'; }
+}
+function applique(v) {            // réglages reçus (gardés par OBS ou envoyés par une autre page)
+  if (!v || v.signature !== SIGNATURE || !v.reglages) return;
+  R = Object.assign(copie(DEPART), v.reglages); montre();
+}
+let minuterie;
+function change() {
+  montre(); clearTimeout(minuterie);
+  minuterie = setTimeout(() => {
+    if (!ws || ws.readyState !== 1) return;
+    const v = { signature: SIGNATURE, reglages: R };
+    demande('SetPersistentData', { realm: 'OBS_WEBSOCKET_DATA_REALM_GLOBAL', slotName: CASE, slotValue: v });
+    demande('BroadcastCustomEvent', { eventData: { overlayStudio: CASE, de: MOI, valeur: v } });
+  }, 150);
+}
+MICROS.forEach((_, i) => $('s' + i).oninput = e => { R.seuils[i] = +e.target.value; change(); });
+for (const k in T.r) if ($('r_' + k)) $('r_' + k).oninput = e => { R[k] = +e.target.value; change(); };
+$('defaut').onclick = () => { R = copie(DEPART); change(); };
+$('auto').onclick = () => { if (idRegie !== null && ws.readyState === 1) demande('SetSceneItemEnabled', { sceneName: SCENE_REGIE, sceneItemId: idRegie, sceneItemEnabled: !active }); };
+montre();
+function journal(t) { const j = $('journal'); j.textContent = new Date().toLocaleTimeString() + '  ' + t + '\n' + j.textContent.slice(0, 3000); }
+function afficheEtat(texte, cls) { $('etat').textContent = texte; $('etat').className = cls; }
+
+async function sha256b64(texte) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+  return btoa(String.fromCharCode(...new Uint8Array(h)));
+}
+function demande(type, data) {
+  const id = 'r' + (++numero);
+  ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: id, requestData: data || {} } }));
+  return new Promise(ok => enAttente.set(id, ok));
+}
+
+function connecte() {
+  afficheEtat(T.attente, 'attente');
+  ws = new WebSocket('ws://127.0.0.1:' + PORT);
+  ws.onmessage = async ev => {
+    const m = JSON.parse(ev.data), d = m.d;
+    if (m.op === 0) {                       // Hello → Identify
+      const id = { rpcVersion: 1, eventSubscriptions: 1 | 4 | 128 | 256 | 65536 };   // Général (réglages), scènes, éléments de scène, niveaux audio
+      if (d.authentication) id.authentication = await sha256b64(await sha256b64(MDP + d.authentication.salt) + d.authentication.challenge);
+      ws.send(JSON.stringify({ op: 1, d: id }));
+    } else if (m.op === 2) {                // Identified
+      applique((await demande('GetPersistentData', { realm: 'OBS_WEBSOCKET_DATA_REALM_GLOBAL', slotName: CASE })).slotValue);
+      const r = await demande('GetCurrentProgramScene');
+      programme = r.currentProgramSceneName || r.sceneName || '';
+      if (SCENE_REGIE && SOURCE_REGIE) {
+        const s = await demande('GetSceneItemId', { sceneName: SCENE_REGIE, sourceName: SOURCE_REGIE });
+        idRegie = s.sceneItemId ?? null;
+        if (idRegie !== null) active = (await demande('GetSceneItemEnabled', { sceneName: SCENE_REGIE, sceneItemId: idRegie })).sceneItemEnabled !== false;
+      }
+      if (PILOTE) for (const n of SONS) {
+        const s = await demande('GetSceneItemId', { sceneName: SCENE_SONS, sourceName: n });
+        if (s.sceneItemId === undefined) continue;
+        idSon[n] = s.sceneItemId; sonVisible[n] = true; montreSon(n, false);
+      }
+      journal(T.ok + ' — ' + programme);
+    } else if (m.op === 7) {                // réponse
+      const ok = enAttente.get(d.requestId); enAttente.delete(d.requestId);
+      if (ok) ok(d.responseData || {});
+    } else if (m.op === 5) {                // événement
+      const e = d.eventData || {};
+      if (d.eventType === 'InputVolumeMeters') niveaux(e.inputs || []);
+      else if (d.eventType === 'MediaInputPlaybackStarted' || (d.eventType === 'MediaInputActionTriggered' && /_(PLAY|RESTART)$/.test(e.mediaAction))) montreSon(e.inputName, true);
+      else if (d.eventType === 'MediaInputPlaybackEnded' || (d.eventType === 'MediaInputActionTriggered' && /_STOP$/.test(e.mediaAction))) montreSon(e.inputName, false);
+      else if (d.eventType === 'CustomEvent') { if (e.overlayStudio === CASE && e.de !== MOI) applique(e.valeur); }
+      else if (d.eventType === 'CurrentProgramSceneChanged') {
+        programme = e.sceneName;
+        if (programme === attendu) attendu = null;
+        else if (EN_DIRECT.has(programme)) { pauseJusqua = Date.now() + R.manuel; dernierChangement = Date.now(); journal((PILOTE ? 'manuel ' : '') + T.vers + programme); }
+      } else if (d.eventType === 'SceneItemEnableStateChanged' && e.sceneName === SCENE_REGIE && e.sceneItemId === idRegie) {
+        active = e.sceneItemEnabled; journal(active ? 'AUTO ON' : 'AUTO OFF');
+      }
+    }
+  };
+  ws.onclose = ev => {
+    afficheEtat(ev.code === 4009 ? T.mdp : T.ferme, 'erreur');
+    setTimeout(connecte, 3000);
+  };
+}
+
+function niveaux(inputs) {
+  const maintenant = Date.now();
+  const recus = [];
+  for (const inp of inputs) {
+    const i = MICROS.indexOf(inp.inputName);
+    if (i < 0) continue;
+    const crete = Math.max(0, ...(inp.inputLevelsMul || []).map(c => c[1] || 0));
+    etat[i].db = crete > 0 ? 20 * Math.log10(crete) : -100;
+    recus.push(i);
+  }
+  const plusFort = Math.max(-100, ...recus.map(i => etat[i].db));
+  for (const i of recus) {
+    const s = etat[i];
+    if (s.db <= R.seuils[i] || (R.marge && s.db < plusFort - R.marge)) continue;
+    if (maintenant - s.dernier > ECART) s.depuis = maintenant;
+    s.dernier = maintenant;
+  }
+}
+
+function decide() {
+  const maintenant = Date.now();
+  const actifs = [];
+  etat.forEach((s, i) => {
+    const parle = maintenant - s.dernier < ECART && maintenant - s.depuis >= R.reaction;
+    if (parle) actifs.push(i);
+    const b = $('b' + i); if (b) b.style.width = Math.max(0, Math.min(100, (s.db + 60) / 60 * 100)) + '%';
+    const p = $('p' + i); if (p) { p.textContent = parle ? T.parle : ''; p.className = parle ? 'parle' : ''; }
+  });
+  $('auto').textContent = active ? T.auto1 : T.auto0;
+  if (!ws || ws.readyState !== 1) return;
+  let texte = T.ok + ' — ' + programme;
+  if (!PILOTE) texte += T.moniteur;
+  else if (!active) texte += T.off;
+  else if (maintenant < pauseJusqua) texte += T.manuel + Math.ceil((pauseJusqua - maintenant) / 1000) + ' s';
+  afficheEtat(texte, 'ok');
+  if (!PILOTE || !active || maintenant < pauseJusqua || !EN_DIRECT.has(programme)) return;
+  let cible = programme;
+  const long = R.alterne > 0 && maintenant - dernierChangement >= R.alterne;
+  if (actifs.length === 1 && CAMS[actifs[0]]) {
+    const i = actifs[0], s = suite(i);
+    if (i !== orateur || !s.includes(programme)) { orateur = i; etape = 0; cible = s[0]; }
+    else if (long && s.length > 1) { etape = (etape + 1) % s.length; cible = s[etape]; }
+  } else if (actifs.length >= 2 || maintenant - Math.max(0, ...etat.map(s => s.dernier)) > R.silence) {
+    orateur = -1;
+    if (!LARGES.includes(programme)) { etapeLarge = 0; cible = LARGES[0]; }
+    else if (long && LARGES.length > 1) { etapeLarge = (etapeLarge + 1) % LARGES.length; cible = LARGES[etapeLarge]; }
+  }
+  if (cible !== programme && maintenant - dernierChangement >= R.tenue) {
+    attendu = cible; dernierChangement = maintenant;
+    demande('SetCurrentProgramScene', { sceneName: cible });
+    journal(T.vers + cible);
+  }
+}
+setInterval(decide, 100);
+connecte();
+</script>
+</body>
+</html>

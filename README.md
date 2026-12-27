@@ -1,0 +1,97 @@
+# Overlay Studio
+
+**[English](#english) | [Français](#français)**
+
+**[Leave a tip / Laisser un pourboire](https://ko-fi.com/christisback)**
+
+![Overlay Studio](images/page.png)
+
+## English
+
+Create your OBS overlays and Stream Deck keys in a few clicks. It's a page that opens in your browser: nothing to install, and nothing you type is sent over the Internet.
+
+### What it does
+
+- **5 stream types**: gaming, movie night, IRL, music and podcast.
+- **8 themes**, with Starting (countdown), Break and Ending screens.
+- **Mics already set up**: background noise, silences, volume and limiter.
+- **Alerts and chat**: paste as many alert URLs as you want.
+- **Podcasts with 2, 3 or 4 people**: the auto director puts whoever is talking on screen.
+- **Stream Deck** Mini, 15-key or XL, with 10 key styles.
+
+### Screenshots
+
+The 8 themes, on the Starting screen:
+
+![The 8 themes](images/themes.png)
+
+A podcast with 3 people, in the Film noir theme:
+
+![Podcast](images/podcast.png)
+
+The 10 Stream Deck key styles. For each style, the top row shows the keys when they are on, and the bottom row when they are off:
+
+![Key styles](images/touches.png)
+
+### Setup
+
+1. Click **Code → Download ZIP**, then unzip the folder somewhere it will stay. OBS loads the screens from this folder.
+2. Open **Overlay Studio.html** and make your choices. You can switch to French at the top. The preview updates live.
+3. Click **Create my OBS collection**.
+4. In OBS: **Scene Collection → Import**, pick the file, then select your new collection.
+5. For the Stream Deck: install Elgato's free "OBS Studio" plugin, click **Create my Stream Deck profile**, then double-click the file you get.
+
+Your existing scenes and profiles are not touched. The full guide is in [README - LISEZMOI.txt](README%20-%20LISEZMOI.txt).
+
+You need OBS Studio 30 or newer, on Windows. The Mac version is in beta. The keys need Stream Deck 6.5 or newer.
+
+> **Don't share the files the page creates for you.** They can contain your WebSocket password and your private alert URLs.
+
+### Tips
+
+Overlay Studio is free and will stay free. If you want to support me, you can [leave a tip on Ko-fi](https://ko-fi.com/christisback). Thank you!
+
+### License
+
+Overlay Studio is free. You can use it on your streams, even if they make money, change it and share it. You can't sell it. The full text is in [LICENSE](LICENSE).
+
+Fonts are under the [SIL Open Font License](overlays/polices/OFL.txt). Sounds are royalty-free, and their sources are listed in [sons](sons/).
+
+## Français
+
+Crée tes overlays OBS et tes touches de Stream Deck en quelques clics. C'est une page qui s'ouvre dans ton navigateur : rien à installer, et rien de ce que tu y écris n'est envoyé sur Internet.
+
+### Ce que ça fait
+
+- **5 types de stream** : gaming, cinéma, IRL, musique et podcast.
+- **8 thèmes**, avec les écrans Début (compte à rebours), Pause et Fin.
+- **Micros déjà réglés** : bruit de fond, silences, volume et limiteur.
+- **Alertes et chat** : colle autant d'adresses d'alertes que tu veux.
+- **Podcast à 2, 3 ou 4 personnes** : la régie automatique met à l'écran la personne qui parle.
+- **Stream Deck** Mini, 15 touches ou XL, avec 10 styles de touches.
+
+Les captures d'écran sont dans la [partie en anglais](#screenshots).
+
+### Installation
+
+1. Clique sur **Code → Download ZIP**, puis décompresse le dossier à un endroit où il va rester. OBS lit les écrans dans ce dossier.
+2. Ouvre **Overlay Studio.html** et fais tes choix. Si la page est en anglais, clique sur **Français** en haut. L'aperçu change en direct.
+3. Clique sur **Créer ma collection OBS**.
+4. Dans OBS : **Collection de scènes → Importer**, choisis le fichier, puis sélectionne ta nouvelle collection.
+5. Pour le Stream Deck : installe le plugin gratuit « OBS Studio » d'Elgato, clique sur **Créer mon profil Stream Deck**, puis double-clique sur le fichier reçu.
+
+Tes anciennes scènes et tes anciens profils ne sont pas touchés. Le guide complet est dans [README - LISEZMOI.txt](README%20-%20LISEZMOI.txt).
+
+Il te faut OBS Studio 30 ou plus récent, sur Windows. La version Mac est en bêta. Pour les touches, il te faut Stream Deck 6.5 ou plus récent.
+
+> **Ne partage pas les fichiers que la page crée pour toi.** Ils peuvent contenir ton mot de passe WebSocket et tes adresses d'alertes privées.
+
+### Pourboires
+
+Overlay Studio est gratuit et va le rester. Si tu veux m'encourager, tu peux [laisser un pourboire sur Ko-fi](https://ko-fi.com/christisback). Merci!
+
+### Licence
+
+Overlay Studio est gratuit. Tu peux l'utiliser sur tes streams, même s'ils te rapportent de l'argent, le modifier et le partager. Tu ne peux pas le vendre. Le texte complet est dans [LICENSE](LICENSE).
+
+Les polices sont sous licence [SIL Open Font License](overlays/polices/OFL.txt). Les sons sont libres de droits, et leurs sources sont dans [sons](sons/).

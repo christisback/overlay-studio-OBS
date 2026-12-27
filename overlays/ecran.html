@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Overlay Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script src="dispositions.js"></script>
+<script src="obs_ws.js"></script>
+</head>
+<body>
+<script>
+/* Overlay Studio — un seul fichier pour tous les écrans.
+   Réglages dans l'adresse : ecran.html?e=principal&ty=gaming&t=neon&n=MonNom&lg=fr ...
+   e   : debut | principal | pause | fin | glitch | large (podcast : plan large caméra) | cam (podcast : p = numéro de la personne, noms = n1|n2|…)      (gaming = ancien nom de principal)
+   ty  : gaming | cinema | irl | musique              t : thème (voir THEMES dans dispositions.js)
+   n   : nom                                          lg : fr | en
+   t1, t2, bas : titres et ligne du bas (début, pause, fin)
+   msg : texte défilant    min : minutes du compte à rebours    cam : coin de la cam (gaming)
+   titre : film ou set affiché (cinéma, musique)      mot : mot de l'effet glitch */
+const P = new URLSearchParams(location.search);
+const ECRAN = P.get('e') === 'gaming' ? 'principal' : (P.get('e') || 'principal');
+const TY = TYPES[P.get('ty')] ? P.get('ty') : 'gaming';
+const THEME = THEMES[P.get('t')] ? P.get('t') : 'neon';
+const LG = P.get('lg') === 'en' ? 'en' : 'fr';
+const NOM = (P.get('n') || 'GAMER').trim();
+const TXT = TYPES[TY][LG];
+document.body.className = THEME + ' type-' + TY;
+document.documentElement.lang = LG;
+
+function el(tag, cls, parent, style, texte) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (style) e.style.cssText = style;
+  if (texte !== undefined) e.textContent = texte;
+  (parent || document.body).appendChild(e);
+  return e;
+}
+// Rapetisse un texte jusqu'à ce qu'il entre dans la largeur (chaque nom et chaque texte a sa longueur)
+function ajuste(e, largeur) {
+  const r = document.createRange();
+  const mesure = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+  let t = parseFloat(getComputedStyle(e).fontSize);
+  while (mesure() > largeur && t > 14) { t -= 4; e.style.fontSize = t + 'px'; }
+}
+function texteCentre(texte, cls, haut, taille, espacement) {
+  // La police pixel n'a pas de belles majuscules accentuées : on les enlève (sauf Ç), comme sur une borne d'arcade
+  if (THEME === 'pixel' && /titre|sous/.test(cls)) texte = texte.replace(/[ÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/g, c => c.normalize('NFD')[0]);
+  // Drive-in : police d'écriture attachée, plus belle en « Majuscule Au Début » qu'en tout majuscules
+  if (THEME === 'drivein' && /titre|sous/.test(cls) && texte === texte.toUpperCase())
+    texte = texte.toLocaleLowerCase(LG).replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase(LG));
+  return el('div', 'texte-centre ' + cls, null, `top:${haut}px; font-size:${taille}px; letter-spacing:${espacement || 0}px`, texte);
+}
+
+/* ---------- Décors ---------- */
+function decor() {
+  const d = el('div', 'calque decor');
+  if (THEME === 'neon') {
+    el('div', 'soleil', d); el('div', 'horizon', d); el('div', 'grille', d); el('div', 'lignes-tv', d);
+  } else if (THEME === 'cyber') {
+    el('div', 'grille', d); el('div', 'panneau', d); el('div', 'panneau2', d);
+    el('div', 'rayures', d, 'top:0'); el('div', 'rayures', d, 'bottom:0');
+    el('div', 'code', d, 'left:40px; top:120px', 'SYS.BOOT >> OK\nNET.LINK >> 0xF2A9\nUSER >> ' + NOM.toUpperCase() + '\nSTREAM >> READY\n> _');
+    el('div', 'balayage', d);
+  } else if (THEME === 'pixel') {
+    for (let i = 0; i < 70; i++) el('div', 'etoile-px', d, `left:${Math.random() * 2560}px; top:${Math.random() * 800}px; animation-delay:${Math.random() * 1.4}s`);
+    el('div', 'nuage', d, 'top:620px'); el('div', 'nuage', d, 'top:760px; animation-delay:-18s; animation-duration:55s');
+    el('div', 'montagne', d, 'left:-120px'); el('div', 'montagne', d, 'left:1800px; width:1000px; height:520px; background:#3b3530');
+    el('div', 'sol', d); el('div', 'lignes-tv', d);
+  } else if (THEME === 'luxe') {
+    el('div', 'rayons', d); el('div', 'bordure', d);
+    [[40, 40], [2486, 40], [40, 1366], [2486, 1366]].forEach(([x, y]) => el('div', 'ornement', d, `left:${x}px; top:${y}px`));
+    for (let i = 0; i < 40; i++) el('div', 'etincelle', d, `left:${100 + Math.random() * 2360}px; top:${300 + Math.random() * 1100}px; animation-delay:${Math.random() * 5}s`);
+  } else if (THEME === 'retro') {
+    el('div', 'rideau g', d); el('div', 'rideau d', d); el('div', 'lambrequin', d); el('div', 'frange', d);
+    // Ampoules de marquise en haut et en bas, allumées une sur deux (chenillard)
+    for (let x = 520, i = 0; x < 2040; x += 64, i++) {
+      el('div', 'ampoule', d, `left:${x}px; top:96px; animation-delay:${i % 2 * .6}s`);
+      el('div', 'ampoule', d, `left:${x}px; top:1406px; animation-delay:${(i + 1) % 2 * .6}s`);
+    }
+  } else if (THEME === 'noir') {
+    el('div', 'fumee', d, 'left:200px; top:700px'); el('div', 'fumee', d, 'left:1500px; top:100px; animation-delay:-9s');
+    el('div', 'stores', d); el('div', 'grain', d);
+    [380, 1290, 2140].forEach((x, i) => el('div', 'rayure', d, `left:${x}px; animation-delay:${i * .8}s; animation-duration:${2 + i * .7}s`));
+    el('div', 'vignette', d);
+  } else if (THEME === 'drivein') {
+    for (let i = 0; i < 60; i++) el('div', 'etoile', d, `left:${Math.random() * 2560}px; top:${Math.random() * 640}px; animation-delay:${Math.random() * 2.4}s`);
+    el('div', 'toile', d); el('div', 'poteau', d, 'left:560px'); el('div', 'poteau', d, 'left:1966px');
+    el('div', 'colline', d);
+    [40, 420, 800, 1530, 1910, 2290].forEach(x => el('div', 'auto', d, `left:${x}px`));
+    el('div', 'enseigne', d, null, 'Drive-In'); el('div', 'fleche', d);
+  } else if (THEME === 'hollywood') {
+    el('div', 'projecteur g', d); el('div', 'projecteur d', d); el('div', 'tapis', d);
+    [560, 760, 1782, 1982].forEach(x => el('div', 'cordon', d, `left:${x}px`));
+    el('div', 'etoile-or', d, 'left:150px; top:1150px'); el('div', 'etoile-or', d, 'left:2260px; top:1150px');
+    for (let i = 0; i < 14; i++) el('div', 'flash', d, `left:${80 + Math.random() * 2400}px; top:${560 + Math.random() * 700}px; animation-delay:${Math.random() * 4}s; animation-duration:${3 + Math.random() * 3}s`);
+  }
+}
+
+function cadre(x, y, w, h) {
+  const m = THEME === 'pixel' ? 0 : 7;
+  el('div', 'cadre', null, `left:${x - m}px; top:${y - m}px; width:${w + 2 * m}px; height:${h + 2 * m}px`);
+}
+function etiquetteNom(x, y, h, texte) {
+  const haut = y > 200 ? y - 52 : y + h + 14;
+  return el('div', 'etiquette', null, `left:${x + 24}px; top:${haut}px`, (texte || NOM).toUpperCase());
+}
+/* Podcast : noms des personnes (n1|n2|…), 2 à 4 */
+const NOMS = (P.get('noms') || '').split('|').map(x => x.trim()).filter(Boolean).slice(0, 4);
+while (NOMS.length < 2) NOMS.push((LG === 'fr' ? 'Invité ' : 'Guest ') + (NOMS.length + 1));
+function bandeau() {
+  const b = el('div'); b.id = 'bandeau';
+  const logo = el('div', 'brille2', b); logo.id = 'logo'; logo.textContent = NOM.toUpperCase();
+  const df = el('div', null, b); df.id = 'defile'; el('span', null, df, null, P.get('msg') || TXT.msg);
+  const dr = el('div', null, b); dr.id = 'droite';
+  const live = el('span', null, dr); el('span', 'point-live', live); live.appendChild(document.createTextNode('LIVE'));
+  const h = el('span', null, dr); h.id = 'heure';
+  const heure = () => { const d = new Date(); h.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  heure(); setInterval(heure, 5000);
+}
+/* Panneau d'information (cinéma : le film ; musique : le set + égaliseur) */
+function panneau([x, y, w, h], avecEgaliseur) {
+  const p = el('div', 'panneau-info', null, `left:${x}px; top:${y}px; width:${w}px; height:${h}px`);
+  el('div', 'pi-etiquette', p, null, TXT.affiche);
+  const t = el('div', 'pi-titre brille1', p, null, P.get('titre') || TXT.titre);
+  el('div', 'pi-nom brille2', p, null, NOM.toUpperCase());
+  if (avecEgaliseur) {
+    const eg = el('div', 'egaliseur', p);
+    for (let i = 0; i < 14; i++) el('span', null, eg, `animation-delay:${-Math.random() * 1.2}s; animation-duration:${.6 + Math.random() * .8}s`);
+  } else {
+    el('div', 'pi-icone', p, null, '🎬');
+  }
+  return t;
+}
+
+/* ---------- Écrans ---------- */
+const TAILLE = { neon: 1, cyber: 1.05, pixel: .62, luxe: .95, retro: .9, noir: .9, drivein: 1.05, hollywood: .95 }[THEME] || 1;   // Press Start 2P est très large
+
+if (ECRAN === 'principal') {
+  if (TY === 'gaming') {
+    const [x, y, w, h] = rectCam('gaming', P.get('cam'));
+    cadre(x, y, w, h); etiquetteNom(x, y, h);
+  } else if (TY === 'cinema') {
+    const D = TYPES.cinema;
+    cadre(...D.film);
+    const [x, y, w, h] = rectCam('cinema'); cadre(x, y, w, h);
+    panneau(D.panneau, false);
+  } else if (TY === 'irl') {
+    el('div', 'etiquette', null, 'left:70px; top:60px', NOM.toUpperCase());
+  } else if (TY === 'musique') {
+    const [x, y, w, h] = rectCam('musique'); cadre(x, y, w, h);
+    panneau(TYPES.musique.panneau, true);
+  } else if (TY === 'podcast') {
+    const G = grillePodcast(NOMS.length, !!P.get('titre'));
+    G.forEach(([x, y, w, h], i) => {
+      cadre(x, y, w, h);
+      if (G.length < 4) etiquetteNom(x, y, h, NOMS[i]);   // au-dessus du cadre
+      else el('div', 'etiquette', null, `left:${x + 24}px; top:${y + h - 78}px`, NOMS[i].toUpperCase());   // 4 personnes : dans le bas du cadre
+    });
+    if (P.get('titre')) ajuste(texteCentre(P.get('titre'), 'sous brille2', G[0][1] >= 300 ? G[0][1] - 190 : 24, 64 * TAILLE, 6), 2300);
+  }
+  // Fenêtre de chat aux couleurs du thème (le chat lui-même est une source OBS placée dedans)
+  if (P.get('chat') === '1') {
+    const z = zoneChat(TY, P.get('cam'));
+    if (z.visible) { const [x, y, w, h] = z.r; cadre(x, y, w, h); el('div', 'etiquette', null, `left:${x + 24}px; top:${y - 52}px`, 'CHAT'); }
+  }
+  bandeau();
+}
+
+/* Podcast : plan large filmé par une vraie caméra — titre en haut, bandeau en bas */
+if (ECRAN === 'large') {
+  if (P.get('titre')) ajuste(el('div', 'etiquette', el('div', null, null, 'position:absolute; left:0; right:0; top:50px; display:flex; justify-content:center'), 'position:relative; left:0; top:0; font-size:' + Math.round(72 * TAILLE) + 'px; height:auto; line-height:1.35; padding-top:6px; padding-bottom:6px', P.get('titre')), 2100);
+  bandeau();
+}
+
+/* Podcast : plan serré d'une personne — son nom en bas à gauche (bandeau « tiers inférieur ») */
+// part=nom : seulement le nom (source qu'on affiche ou cache avec une touche) ; part=bandeau : seulement le bandeau du bas
+if (ECRAN === 'cam') {
+  const part = P.get('part') || 'tout';
+  if (part !== 'bandeau') {
+    const i = Math.min(Math.max(parseInt(P.get('p') || '1', 10) - 1, 0), NOMS.length - 1);
+    const nom = el('div', 'etiquette tiers-nom', null, 'left:80px; top:1130px', NOMS[i].toUpperCase());
+    ajuste(nom, 1400);
+    if (P.get('titre')) el('div', 'tiers-titre ligne ligne-claire', null, 'left:96px; top:1238px', P.get('titre'));
+  }
+  if (part !== 'nom') bandeau();
+}
+
+/* Podcast : carte « SUJET ». Chaque fois que la source redevient visible (touche SUJET du Stream Deck),
+   elle affiche le sujet suivant de la liste (sujets=a|b|c). Elle l'apprend par le serveur WebSocket d'OBS. */
+if (ECRAN === 'sujet') {
+  const SUJETS = (P.get('sujets') || '').split('|').map(x => x.trim()).filter(Boolean);
+  if (!SUJETS.length) SUJETS.push(LG === 'fr' ? 'Sujet' : 'Topic');
+  let n = -1;
+  const carte = el('div', 'panneau-info carte-sujet');
+  el('div', 'pi-etiquette', carte, null, LG === 'fr' ? 'SUJET' : 'TOPIC');
+  const texte = el('div', 'pi-titre brille1', carte);
+  const suivant = () => {
+    n = (n + 1) % SUJETS.length;
+    texte.textContent = SUJETS[n];
+    carte.animate([{ transform: 'translate(-50%, -140%)', opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { duration: 600, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+  };
+  suivant();
+  if (P.get('port') && P.get('sc')) {
+    let id = null;
+    connexionOBS({ port: P.get('port'), mdp: P.get('mdp'), abonnements: 128,
+      surPret: async demande => { id = (await demande('GetSceneItemId', { sceneName: P.get('sc'), sourceName: P.get('src') })).sceneItemId ?? null; },
+      surEvenement: (type, d) => { if (type === 'SceneItemEnableStateChanged' && d.sceneName === P.get('sc') && d.sceneItemId === id && d.sceneItemEnabled) suivant(); } });
+  }
+}
+
+if (ECRAN === 'debut') {
+  decor();
+  const t1 = texteCentre(P.get('t1') || TXT.debut[0], 'titre brille1' + (THEME === 'cyber' ? ' glitch' : ''), 150, 150 * TAILLE, 10);
+  const t2 = texteCentre(P.get('t2') || TXT.debut[1], 'sous brille2', 360, 66 * TAILLE, 18 * TAILLE);
+  const c = texteCentre('05:00', 'titre brille2', 930, 230 * TAILLE, 12);
+  const bas = texteCentre(NOM.toUpperCase() + '  ✦  ' + (P.get('bas') || TXT.debut[2]), 'ligne ligne-claire' + (THEME === 'pixel' ? ' clignote' : ''), 1260, THEME === 'pixel' ? 70 : 52, 3);
+  [t1, t2, bas].forEach(e => ajuste(e, 2300));
+  let reste = Math.round(parseFloat(P.get('min') || '5') * 60);
+  (function compte() {
+    if (reste <= 0) { c.textContent = TXT.parti; ajuste(c, 2300); return; }
+    c.textContent = String(Math.floor(reste / 60)).padStart(2, '0') + ':' + String(reste % 60).padStart(2, '0');
+    reste--; setTimeout(compte, 1000);
+  })();
+}
+
+if (ECRAN === 'pause') {
+  decor();
+  const t1 = texteCentre(P.get('t1') || TXT.pause[0], 'titre brille1' + (THEME === 'cyber' ? ' glitch' : ''), 120, 180 * TAILLE, 30 * TAILLE);
+  const t2 = texteCentre(P.get('t2') || TXT.pause[1], 'sous brille2', 370, 66 * TAILLE, 14 * TAILLE);
+  [t1, t2].forEach(e => ajuste(e, 2300));
+  cadre(...CAM_PAUSE);
+  const ch = texteCentre('', 'ligne ligne-claire', 1340, THEME === 'pixel' ? 60 : 46, 3);
+  const debut = Date.now();
+  const maj = () => { const s = Math.floor((Date.now() - debut) / 1000); ch.textContent = TXT.depuis + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  maj(); setInterval(maj, 1000);
+}
+
+if (ECRAN === 'fin') {
+  decor();
+  const t1 = texteCentre(P.get('t1') || TXT.fin[0], 'titre brille1', 150, 160 * TAILLE, 10);
+  const t2 = texteCentre(P.get('t2') || NOM.toUpperCase(), 'sous brille2', 390, 76 * TAILLE, 12 * TAILLE);
+  const gros = texteCentre(TXT.gros, 'titre brille2', 820, 280 * TAILLE, 40);
+  gros.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 2400, iterations: Infinity });
+  const bas = texteCentre(P.get('bas') || TXT.fin[1], 'ligne ligne-claire', 1250, THEME === 'pixel' ? 70 : 54, 3);
+  [t1, t2, gros, bas].forEach(e => ajuste(e, 2300));
+}
+
+if (ECRAN === 'glitch') {
+  // Effet de 1,5 s, rejoué chaque fois que la source devient visible
+  const st = getComputedStyle(document.body);
+  const coul = ['--c1', '--c2', '--c3', '--c4'].map(v => st.getPropertyValue(v).trim());
+  const flash = el('div', 'calque', null, `background: radial-gradient(circle, ${coul[0]}88, ${coul[1]}44 60%, transparent)`);
+  flash.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: .2, offset: .2 }, { opacity: .8, offset: .3 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
+  const mot = texteCentre(P.has('mot') ? P.get('mot') : TXT.gros, 'titre brille1', 560, 260 * TAILLE, 20);
+  ajuste(mot, 2300);
+  mot.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .45 }, { opacity: 0, offset: .6 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
+  for (let i = 0; i < 26; i++) {
+    const b = el('div', null, null, `position:absolute; left:0; width:100%; top:${Math.random() * 1440}px; height:${8 + Math.random() * 70}px;
+      background:${coul[i % 4]}; mix-blend-mode:screen; opacity:0`);
+    b.animate([{ opacity: 0 }, { opacity: .85, transform: `translateX(${(Math.random() - .5) * 600}px)` },
+               { opacity: 0, transform: `translateX(${(Math.random() - .5) * 1200}px)` }],
+              { duration: 180 + Math.random() * 260, delay: Math.random() * 900, fill: 'forwards' });
+  }
+}
+
+// Les textes des panneaux s'ajustent à leur largeur
+document.querySelectorAll('.pi-nom').forEach(e => ajuste(e, e.parentElement.clientWidth - 60));
+</script>
+</body>
+</html>
